@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Finance App — Full User Guide</title>
+<style>
+  :root { --ink:#1f2328; --muted:#5f6368; --line:#d0d7de; --soft:#f6f8fa; --blue:#1a73e8; --green:#188038; --yellow:#fff2cc; --red:#c5221f; --orange:#e37400; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); line-height: 1.55; margin: 0; background: #fff; }
+  main { max-width: 920px; margin: 0 auto; padding: 16px 18px 60px; }
+  h1 { font-size: 28px; margin: 10px 0 4px; }
+  h2 { font-size: 22px; margin: 40px 0 10px; padding-top: 10px; border-top: 2px solid var(--line); }
+  h3 { font-size: 17px; margin: 22px 0 6px; }
+  p, li { font-size: 15px; }
+  .sub { color: var(--muted); margin: 0 0 14px; }
+  .ar { direction: rtl; font-family: "Segoe UI", Tahoma, Arial, sans-serif; color: var(--muted); }
+  nav.toc { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 10px 16px; }
+  nav.toc ol { margin: 6px 0; padding-left: 22px; columns: 2; column-gap: 28px; }
+  nav.toc li { margin: 2px 0; break-inside: avoid; }
+  a { color: var(--blue); }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 14px; font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  .wrap { overflow-x: auto; }
+  .box { border: 1px solid var(--line); border-left: 5px solid var(--blue); border-radius: 6px; padding: 10px 14px; margin: 12px 0; background: #fbfcfe; }
+  .box.tip { border-left-color: var(--green); }
+  .box.warn { border-left-color: var(--orange); background: #fffaf0; }
+  .box.stop { border-left-color: var(--red); background: #fff6f5; }
+  .box b.t { display: block; margin-bottom: 2px; }
+  .y { background: var(--yellow); padding: 0 4px; border-radius: 3px; border: 1px solid #e6c84f; }
+  .k { font-family: Consolas, monospace; background: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font-size: 13px; }
+  .steps { counter-reset: s; list-style: none; padding-left: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 38px; margin: 8px 0; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: bold; text-align: center; line-height: 26px; font-size: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .card h4 { margin: 0 0 4px; font-size: 15px; }
+  figure { margin: 12px 0; text-align: center; }
+  figure svg { max-width: 100%; height: auto; }
+  figcaption { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  details { border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; margin: 8px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--line); background: var(--soft); margin-right: 4px; }
+  .ok { color: var(--green); font-weight: bold; }
+  .bad { color: var(--red); font-weight: bold; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 40px; border-top: 1px solid var(--line); padding-top: 10px; }
+  @media (max-width: 600px) { nav.toc ol { columns: 1; } h1 { font-size: 23px; } }
+  @media print { h2 { page-break-before: always; } nav.toc { page-break-after: always; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>💰 My Finance App — Full User Guide</h1>
+<p class="sub">For Ibrahim · Google Form + Google Sheet + Apps Script · EGP · Cairo time · Version: 24 Dec 2026</p>
+<p class="ar">دليل الاستخدام الكامل لتطبيق إدارة أموالي</p>
+
+<div class="box tip"><b class="t">The 30-second version</b>
+1) Every time money moves, fill the <b>form</b> on your phone (10 seconds).<br>
+2) Look at the <b>Dashboard</b> tab when you want the full picture.<br>
+3) Read the <b>23:00 daily email</b> — it tells you budgets, dues, warnings and what to do with your stocks.<br>
+Everything else (prices, analysis, backups, reminders) happens by itself on Google's servers. Your computer can be off.</div>
+
+<nav class="toc" aria-label="Contents"><b>Contents</b>
+<ol>
+  <li><a href="#big">The big picture</a></li>
+  <li><a href="#phone">Set up your phone (once)</a></li>
+  <li style="list-style:none"><a href="#app">2b. The "My Money" app</a></li>
+  <li><a href="#form">Logging with the form</a></li>
+  <li><a href="#recipes">Everyday situations — what to log</a></li>
+  <li><a href="#tabs">Tour of the tabs</a></li>
+  <li><a href="#dash">Reading the Dashboard</a></li>
+  <li><a href="#budgets">Budgets, limits &amp; warnings</a></li>
+  <li><a href="#card">Credit card &amp; Valu</a></li>
+  <li><a href="#stocks">Stocks: Thndr portfolio</a></li>
+  <li><a href="#analysis">Daily analysis, quick wins &amp; ideas</a></li>
+  <li style="list-style:none"><a href="#tech">10b. The technical analyst</a></li>
+  <li style="list-style:none"><a href="#analyse">10c. Analyse any stock &amp; check prices</a></li>
+  <li><a href="#withdraw">Taking money out of Thndr</a></li>
+  <li><a href="#plan">My plan: goals, funds, gold, bills</a></li>
+  <li><a href="#coach">Coach &amp; monthly review</a></li>
+  <li><a href="#auto">What runs automatically (schedule)</a></li>
+  <li><a href="#emails">The emails you receive</a></li>
+  <li><a href="#menus">Menus reference</a></li>
+  <li><a href="#change">Changing things (options, limits, items)</a></li>
+  <li><a href="#check">Did it work? Troubleshooting</a></li>
+  <li><a href="#terms">Glossary — terms in plain English</a></li>
+  <li><a href="#safety">Privacy, backups &amp; the honest disclaimer</a></li>
+</ol>
+</nav>
+
+<!-- 1 -->
+<h2 id="big">1. The big picture</h2>
+<p>The app is made of three Google pieces, all in your <b>personal Google account</b> (nothing Microsoft):</p>
+<ul>
+  <li><b>Google Form</b> — the "Add" screen. You type an amount and a few taps. <span class="ar">نموذج الإدخال</span></li>
+  <li><b>Google Sheet</b> — the database and the dashboard. Every form answer becomes one row in the <span class="k">Entries</span> tab, and all other tabs calculate from it.</li>
+  <li><b>Apps Script</b> — small programs inside the sheet. They run on a schedule on Google's computers: load stock prices, analyse, send emails, back up.</li>
+</ul>
+<figure>
+<svg viewBox="0 0 860 300" role="img" aria-label="Diagram: phone form sends entries to the Google Sheet; Apps Script on Google's servers fetches prices from EODHD and Yahoo, updates the tabs, and sends emails to Gmail and reminders to Google Calendar.">
+  <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5f6368"/></marker></defs>
+  <rect x="10" y="90" width="150" height="110" rx="14" fill="#e8f0fe" stroke="#1a73e8"/>
+  <text x="85" y="125" text-anchor="middle" font-size="15" font-weight="bold">📱 Your phone</text>
+  <text x="85" y="148" text-anchor="middle" font-size="13">Google Form</text>
+  <text x="85" y="168" text-anchor="middle" font-size="12" fill="#5f6368">(or ⚡ quick links)</text>
+  <line x1="160" y1="145" x2="300" y2="145" stroke="#5f6368" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="230" y="135" text-anchor="middle" font-size="12">each entry</text>
+  <rect x="305" y="60" width="250" height="170" rx="10" fill="#e6f4ea" stroke="#188038"/>
+  <text x="430" y="88" text-anchor="middle" font-size="15" font-weight="bold">📊 Google Sheet</text>
+  <text x="430" y="112" text-anchor="middle" font-size="12">Entries → Calc → Dashboard</text>
+  <text x="430" y="132" text-anchor="middle" font-size="12">Budgets · Credit card · Valu</text>
+  <text x="430" y="152" text-anchor="middle" font-size="12">Portfolio · Analysis · Market</text>
+  <text x="430" y="172" text-anchor="middle" font-size="12">My plan · Coach · Monthly review</text>
+  <text x="430" y="205" text-anchor="middle" font-size="12" fill="#5f6368">open on phone (Sheets app) or computer</text>
+  <rect x="305" y="245" width="250" height="44" rx="8" fill="#fef7e0" stroke="#e37400"/>
+  <text x="430" y="272" text-anchor="middle" font-size="13">⚙️ Apps Script (runs on Google's servers)</text>
+  <line x1="430" y1="245" x2="430" y2="232" stroke="#5f6368" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="640" y="10" width="210" height="60" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="745" y="35" text-anchor="middle" font-size="13" font-weight="bold">📈 Price sources</text>
+  <text x="745" y="55" text-anchor="middle" font-size="12">EODHD (main) · Yahoo (backup)</text>
+  <line x1="640" y1="50" x2="560" y2="250" stroke="#5f6368" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="640" y="120" width="210" height="60" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="745" y="145" text-anchor="middle" font-size="13" font-weight="bold">✉️ Gmail (to you only)</text>
+  <text x="745" y="165" text-anchor="middle" font-size="12">daily · weekly · monthly · alerts</text>
+  <rect x="640" y="200" width="210" height="60" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="745" y="225" text-anchor="middle" font-size="13" font-weight="bold">📅 Google Calendar</text>
+  <text x="745" y="245" text-anchor="middle" font-size="12">card · Valu · bill reminders</text>
+  <line x1="555" y1="262" x2="637" y2="160" stroke="#5f6368" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="555" y1="270" x2="637" y2="232" stroke="#5f6368" stroke-width="2" marker-end="url(#ar)"/>
+</svg>
+<figcaption>How the pieces connect. The only thing you do is fill the form; the rest is automatic.</figcaption>
+</figure>
+
+<div class="box"><b class="t">Three golden rules (they keep the numbers honest)</b>
+<b>1. Log every movement of money</b>, including moving between your own accounts.<br>
+<b>2. Transfers are never income or spending.</b> Salary → Thndr, Thndr → Bank, Bank → Cash, paying the card or Valu: all "Transfer".<br>
+<b>3. Yellow cells are yours; everything else is calculated.</b> Never type over a white/grey calculated cell.</div>
+
+<!-- 2 -->
+<h2 id="phone">2. Set up your phone (once, 3 minutes)</h2>
+<ol class="steps">
+  <li>On your computer, open the Finance sheet → <b>Finance</b> menu → <b>Show my form link</b>. Send the link to yourself (WhatsApp/Gmail).</li>
+  <li>On the phone, open the link in <b>Chrome</b> → tap ⋮ → <b>Add to Home screen</b> → name it <b>"Add money"</b>. This is your quick-entry app.</li>
+  <li>Install the <b>Google Sheets</b> app and sign in with your <b>personal</b> Google account. Open the Finance sheet and ⭐ star it, so the Dashboard is one tap away.</li>
+  <li>Optional: open the <span class="k">Lists</span> tab, column <b>H</b> — each usual item (e.g. ⚡ Company restaurant) has a <b>quick link</b> that opens the form already filled in. Add the ones you use most to the Home screen too.</li>
+  <li>Make sure Gmail and Google Calendar on your phone use the same personal account, so you see the emails and reminders.</li>
+</ol>
+<div class="box"><b class="t">The two links in the "Start here" tab</b>
+One is the <b>form to fill</b> (for daily entries — this is the one for your Home screen). The other is the <b>form editor</b> (to change the form's design). You almost never need the editor: options are added from the sheet (see <a href="#change">section 17</a>).</div>
+<div class="box"><b class="t">Using a second Google account (e.g. your work/essential email)</b>
+<ol><li><b>In the browser</b>, signed in to your personal account: open the <b>form editor</b> link from "Start here".</li>
+<li>Top right: click <b>Published</b> (or <b>Publish</b>) → <b>Manage</b> next to "Responders".</li>
+<li>Type the second email address → <b>Done</b> / <b>Save</b>.</li>
+<li><b>On the phone</b>, signed in to the second account: open the same "form to fill" link. Its answers go to the same <span class="k">Entries</span> tab and are counted exactly like yours.</li></ol>
+To let the second account use the <b>My Money app</b> too, see <a href="#app">section 2b</a> (it needs Editor access).</div>
+
+<!-- 2b -->
+<h2 id="app">2b. The "My Money" app (your app screens)</h2>
+<p>A real app screen that opens from a link — no sheet, no form. It reads the same Finance sheet, so the numbers are always the same. Saving in the app adds a normal row to <span class="k">Entries</span> (it goes through your form behind the scenes). The app is in English only; the emails and sheet tabs still show Arabic names.</p>
+<div class="grid">
+<div class="card"><h4>🏠 Home</h4>Net worth, warnings, spending this week and month with bars (the green/orange limit bars appear when you have an <b>All spending</b> Weekly and/or Monthly limit — add one on 🎯 Limits), every account's balance, spending by category, your latest entries (newest date first; tap one to change or delete it), then credit card and Valu at the bottom. You can change the order (see below).</div>
+<div class="card"><h4>➕ Add</h4>Amount → type → ⚡ usual item or category → paid with → <b>Save</b>. Then it shows <b>what is left this week / this month</b>. Type <b>📈 Stock</b> logs a Thndr buy or sell. Under "＋ Add a new category or usual item" you can add new options.</div>
+<div class="card"><h4>🎯 Limits</h4>Every limit with a bar. Tap <b>Change</b> to edit or remove it, or "Add a limit" at the bottom (pick a category or type a new name). Also shows whether cash + bank covers the dues in the next 30 days.</div>
+<div class="card"><h4>📈 Stocks</h4>Total in Thndr, profit/loss (not sold yet and from sales), last trading day, you vs EGX30, <b>how fresh the prices are</b> with <b>🔄 Update prices now</b>, each stock with its advice, stop-loss and target, market alerts, ideas (⚡ quick wins and 🌱 longer-term) and <b>💸 Need cash from Thndr?</b></div>
+<div class="card"><h4>🧭 Plan</h4>How this month is going, unusual spending, coach tips, where your next pound should go, emergency fund, goals with bars, long-term mix, subscriptions &amp; bills, inflation, net worth in 12 months, and <b>🛒 Can I afford it?</b></div>
+</div>
+<h3>Your numbers update by themselves</h3>
+<ul>
+  <li>When you <b>save in the app</b>, the app waits until your entry is in the sheet and then shows the new totals straight away (usually 2–5 seconds). The result card shows what is left this week and this month. <b>Use the app to log money</b> if you want instant results.</li>
+  <li>Entries you make in the <b>Google Form</b> or straight in the sheet show up by themselves: switch back to the app and it re-reads the sheet within a few seconds. While it stays open it also checks every 30 seconds. It never does this while you are typing.</li>
+  <li>The top of the screen shows <b>"Updated 14:05"</b> — the time of the last read. Tap <b>↻ Update</b> any time to read right now (it also recalculates the Stocks and Plan screens).</li>
+  <li>If Google is slow, the app says <b>"Google is still adding it"</b> and keeps checking every 3 seconds until your entry arrives, then shows <b>"Numbers updated ✓"</b>. Don't save the same entry twice.</li>
+  <li>You do <b>not</b> need <b>Finance → Update form lists</b> any more after adding a category: the app updates the form's lists by itself when it needs to.</li>
+</ul>
+<h3>Can I afford it? (in the app)</h3>
+<ol class="steps">
+  <li><b>Phone</b>, app → <b>🧭 Plan</b> → scroll to <b>🛒 Can I afford it?</b></li>
+  <li>Type the price, tap how you would pay (Cash or bank now / Credit card (pay in full) / Installments — then type the number of months) and tap <b>Need</b> or <b>Want</b>.</li>
+  <li>Tap <b>Check</b>. 🟢 = yes, 🟡/🟠 = possible but read why, 🔴 = no, save first. Nothing is saved to the sheet. Goals, subscriptions and plan settings are still changed on the <span class="k">My plan</span> tab in the sheet.</li>
+</ol>
+<h3>Arrange your Home screen</h3>
+<ol class="steps">
+  <li><b>Phone</b>, app → <b>🏠 Home</b> → scroll to the bottom → tap <b>⇅ Arrange my Home</b>.</li>
+  <li>Tap <b>↑</b> or <b>↓</b> next to a card to move it up or down.</li>
+  <li>Tap <b>Done</b>. The order is saved for your Google account (your second account keeps its own order). <b>Reset order</b> brings back the standard order.</li>
+</ol>
+<h3>Log a stock buy or sell in the app</h3>
+<ol class="steps">
+  <li><b>Phone</b>, app → <b>➕ Add</b> → type <b>📈 Stock</b> (or on <b>📈 Stocks</b>, tap <b>Log a buy</b> / <b>Log a sell</b> under a stock).</li>
+  <li>Tap <b>Buy</b> or <b>Sell</b> and choose the stock (or "Other" and type the code). The app shows <b>"You hold X shares"</b> and fills in the last known price.</li>
+  <li>Type the <b>number of shares</b> and the <b>price per share</b> (change the price to the one Thndr really used).</li>
+  <li>Optional: type the <b>fees Thndr charged</b> (shown in Thndr's order details). Leave it empty if you don't know.</li>
+  <li>Check the grey box: <b>You pay / You receive in Thndr cash</b> = shares × price (+ fees for a buy, − fees for a sell). There is <b>no total box to type</b> — the app works it out. Tap <b>Save</b>.</li>
+  <li>The app updates your shares and Thndr cash right away. It refuses to sell more shares than you own. A trade is never counted as spending or income.</li>
+</ol>
+<div class="box"><b class="t">App or Google Form — are they synced?</b>Yes. Both write to the same <span class="k">Entries</span> tab, and the app reads that tab. A buy or sell you log in the Google Form also changes the share count in the app (open 📈 Stocks; it recalculates each time). In the Google Form you still type the total yourself; in the app you don't. The app is the easier way.</div>
+<h3>Prices: are they up to date?</h3>
+<ol class="steps">
+  <li><b>Phone</b>, app → <b>📈 Stocks</b> → card <b>Prices</b>.</li>
+  <li>Read the top lines: <b>🕒 Prices updated today at 10:30</b> (and the source), <b>Next automatic update: about 11:00</b>, whether the market is open, and <b>EODHD calls used today: 7 of 20</b>.</li>
+  <li>✓ text = prices are up to date. ⚠️ = some prices are old (it names the stocks and the date); old stocks also show <b>⚠️ old</b> in "My stocks". A stock priced during the day shows <b>live price 10:30 today</b>.</li>
+  <li>Want it now? Tap <b>🔄 Update prices now</b> and wait (up to a few minutes). During the trading day it gets live prices for your stocks; after the close it loads the closing prices. The values, advice and the cash plan then use the new prices.</li>
+  <li>Still old? In the sheet: <b>Investments → Test price connection</b>. It tells you if the EODHD key is wrong or its 20 calls a day are used up.</li>
+</ol>
+<h3>How the 20 free price calls are used</h3>
+<p><b>One call = one stock.</b> EODHD's free plan counts 1 call for every stock, even if several stocks are asked for at once; there is no "all stocks in 1 call" on the free plan. The 20 calls start again every night at <b>2 am Cairo time</b>.</p>
+<table>
+  <tr><th>When</th><th>What happens</th><th>Calls</th></tr>
+  <tr><td>Sun–Thu 10:30, 11:00 … 14:00, and 14:45</td><td>Live price (about 15 minutes late) for the stocks you hold. The free backup (Yahoo) is tried first.</td><td>Usually <b>0</b> — the free backup normally answers every 30 minutes. Only if it fails does EODHD take over: the calls left after keeping the evening and one button press are <b>shared equally between your stocks</b> and spread evenly over the day (e.g. 2 stocks → 7 updates each: 10:30, 11:00, 12:00, 12:30, 13:00, 14:00, 14:45; 3 stocks → 4 updates each). The app's "Next automatic update" always shows the time that really applies.</td></tr>
+  <tr><td>Sun–Thu about 18:00 (retry 20:00, 22:00)</td><td>Closing prices for EGX30, your stocks, then the rest of your lists; then the analysis</td><td>Always kept aside (1 + your stocks), plus one spare press of the button</td></tr>
+  <tr><td>Fri, Sat and holidays 11:00 and 17:00</td><td>Catch-up: stocks whose prices are behind, then the analysis ("what next")</td><td>All calls left</td></tr>
+</table>
+<div class="box"><b class="t">Why not from 9 am?</b>The market opens at 10:00 (pre-opening 9:30) and the prices are about 15 minutes late, so before 10:30 a call would only return yesterday's price. Advice and indicators (moving averages, RSI) always use <b>closing</b> prices — live prices only change your values, profit/loss, "today" and the cash plan.</div>
+<div class="box warn"><b class="t">Switch it on once (computer, Apps Script)</b>Add the file <b>Phase9</b> (paste Phase9.gs), choose <b>setupPhase9</b> in the function list at the top, click <b>Run</b> and allow. Until then the Prices card says "Automatic live updates are not switched on yet".</div>
+<div class="box warn"><b class="t">"My price" on the Stocks tab</b>The automatic price now always wins. "My price" (Stocks tab, column G) is only used for a stock that has no automatic price yet. You can clear old values there; the Portfolio tab tells you when one is being ignored.</div>
+<h3>Where the stock ideas come from</h3>
+<ul>
+  <li>Every evening the app downloads the <b>closing price history</b> (about 1 year) of EGX30, your stocks and the ~100 included EGX30 + EGX70 stocks into the <span class="k">Prices</span> tab. EODHD's 20 calls go to EGX30, your stocks and the stocks with the oldest prices; the free Yahoo source does the rest.</li>
+  <li>On trading days the <b>technical analyst</b> also scans every stock with free Yahoo prices at <b>12:30</b> and <b>15:00</b> (Yahoo has no daily limit), then a final time after the 18:00 closing prices. Each scan grades every stock (see <a href="#tech">section 10b</a>).</li>
+  <li><b>"Old data" protection, in plain words:</b> if a stock's prices stopped updating (for example Yahoo skipped it and EODHD had no calls left), its last price could be a week old while the market has moved on. So a stock is only suggested as a new idea if its newest price is at most <b>7 days</b> older than the newest price of the other stocks. Your own stocks are always graded; if their price is old, the app shows ⚠️ old.</li>
+  <li>If Yahoo ever stops, EODHD alone refreshes about 16 list stocks a day, so every stock is refreshed about once a week, and fewer ideas appear. Your own stocks are always refreshed first.</li>
+  <li>It does not read news or company results; that's why every idea has a confidence level and a stop-loss.</li>
+</ul>
+<h3>The technical analyst in the app</h3>
+<ol class="steps">
+  <li><b>Phone</b>, app → <b>📈 Stocks</b>. Each of your stocks now shows two grade chips, e.g. <b>Short B</b> and <b>Long C</b>, its action (e.g. "Hold — raise your stop-loss") and a <b>🔍 Why?</b> button.</li>
+  <li>Tap <b>🔍 Why?</b>: the stock's page opens with a chart (price, 20- and 50-day averages, dashed stop-loss and target lines), the plan, both checklists (✅ passed, ❌ failed, ➖ neutral — each with the real number), support/resistance levels and every indicator with its meaning. Phone Back returns to Stocks.</li>
+  <li>Further down, the card <b>🔍 Technical analyst</b> shows the market mood, the time of the last scan and the top ideas (short-term, turnarounds, long-term). Tap an idea to open its page.</li>
+  <li>Tap <b>📋 Open the scanner (every stock graded)</b> to see every stock with its grades. Use the filter buttons <b>⚡ Short-term</b>, <b>🌱 Long-term</b>, <b>🔄 Turnarounds</b>, <b>💼 My stocks</b>, <b>All</b>. A stock appears in one list only (your stocks first, then short-term, then long-term).</li>
+  <li>Want a fresh scan now? Tap <b>🔍 Scan all stocks now</b> and wait 2–4 minutes. On a trading day between 10:15 and 18:00 it downloads fresh Yahoo prices; at other times it re-grades with the saved closing prices.</li>
+</ol>
+<h3>Change or delete an entry</h3>
+<ol class="steps">
+  <li><b>Phone</b>, app → <b>🏠 Home</b> → card <b>Latest entries</b> (sorted by the entry's date, newest first). Tap the entry — or tap <b>📋 See all entries</b> and choose the month.</li>
+  <li>The <b>Change this entry</b> screen opens with everything filled in. Fix what is wrong → <b>Save changes</b>.</li>
+  <li>Or tap <b>🗑 Delete</b> → confirm. Balances, limits and stocks update at once.</li>
+  <li>Nothing is lost: a copy of the old entry is kept on the hidden tab <span class="k">Deleted &amp; changed entries</span> in the sheet.</li>
+</ol>
+<h3>The phone's Back button</h3>
+<p>Back now takes you to the previous screen of the app (for example from <b>Log a sell</b> back to <b>📈 Stocks</b>, or from a changed entry back to the list), instead of leaving the app.</p>
+<h3>Need cash from Thndr? (in the app)</h3>
+<ol class="steps">
+  <li><b>Phone</b>, app → <b>📈 Stocks</b> → card <b>💸 Need cash from Thndr?</b> → type the amount (e.g. 1000) → <b>Plan it</b>.</li>
+  <li>Read the plan: Thndr cash is used first, then it suggests selling the stock(s) with the <b>lowest technical grade</b> (the average of its short- and long-term grades, 0–100). If it says ⚠️ the prices are old, tap <b>🔄 Update prices now</b> first and plan again.</li>
+  <li><b>Thndr app</b>: do the sale(s). Then back in My Money tap <b>I sold it — log this sale</b>, check the shares and type the real price (and fees) from Thndr → <b>Save</b>.</li>
+  <li>When the money reaches your bank or wallet (about 2 trading days, T+2), tap <b>🔁 Log the transfer Thndr → Bank / Cash</b> (or Add → Transfer), choose Bank or Cash → <b>Save</b>.</li>
+</ol>
+<h3>Install it (once, about 10 minutes)</h3>
+<ol class="steps">
+  <li><b>Apps Script</b> (computer browser): open the Finance sheet → <b>Extensions → Apps Script</b>. Replace the contents of <b>Code.gs</b> with the new <b>Setup.gs</b>.</li>
+  <li>Click <b>＋</b> next to "Files" → <b>Script</b> → name it <b>App</b> → paste <b>App.gs</b>.</li>
+  <li>Click <b>＋</b> → <b>HTML</b> → name it exactly <b>AppPage</b> (not “App”: Apps Script refuses two files with the same name) → delete what is there and paste <b>AppPage.html</b>. Click 💾 Save.</li>
+  <li>Top right: <b>Deploy → New deployment</b> → click ⚙ next to "Select type" → <b>Web app</b>.</li>
+  <li>Description: <b>My Money</b>. Execute as: <b>User accessing the web app</b>. Who has access: <b>Anyone with Google account</b>. Click <b>Deploy</b>.</li>
+  <li>Click <b>Authorize access</b> → choose your personal account → "Google hasn't verified this app" → <b>Advanced → Go to … (unsafe)</b> → <b>Allow</b>. (It's your own script, so this is expected.)</li>
+  <li>Copy the <b>Web app URL</b> (ends with <span class="k">/exec</span>). Later you can find it again with <b>Finance → Open my app (link)</b>.</li>
+  <li><b>Phone</b>: send yourself the link, open it in <b>Chrome</b>, tap ⋮ → <b>Add to Home screen</b> → name it <b>My Money</b>. The first time, allow access the same way as step 6.</li>
+</ol>
+<div class="box"><b class="t">Giving your second account access to the app</b>
+<ol><li><b>Browser</b>, personal account: open the Finance sheet → <b>Share</b> → type the second email → <b>Editor</b> → Send.</li>
+<li>Open the <b>form editor</b> (link in "Start here") → ⋮ (top right) → <b>Add collaborators</b> (or Share) → type the second email → Editor → Send.</li>
+<li><b>Phone</b>, signed in to the second account in Chrome: open the same app link → allow access → Add to Home screen.</li></ol>
+Why Editor? The app runs as the person who opens it, so that person must be able to read the sheet and submit to the form. Only people you share with can see anything.</div>
+<div class="box"><b class="t">After the assistant changes App.gs or AppPage.html</b>
+Paste the new code, save, then <b>Deploy → Manage deployments</b> → ✏️ (edit) → Version: <b>New version</b> → <b>Deploy</b>. The link stays the same.</div>
+
+<!-- 3 -->
+<h2 id="form">3. Logging with the form</h2>
+<div class="grid">
+<figure>
+<svg viewBox="0 0 260 470" role="img" aria-label="Phone mock-up of the form: Amount 200, Type Expense, Category Eating out › Company restaurant, Paid with Cash, Must-have not ticked, Submit button.">
+  <rect x="5" y="5" width="250" height="460" rx="28" fill="#fff" stroke="#1f2328" stroke-width="3"/>
+  <rect x="20" y="30" width="220" height="44" rx="6" fill="#673ab7"/>
+  <text x="130" y="58" text-anchor="middle" font-size="15" fill="#fff" font-weight="bold">My money — add</text>
+  <text x="25" y="100" font-size="12" fill="#5f6368">Amount (EGP) *</text>
+  <rect x="25" y="106" width="210" height="30" rx="4" fill="#fff" stroke="#d0d7de"/><text x="33" y="126" font-size="14">200</text>
+  <text x="25" y="158" font-size="12" fill="#5f6368">Type *</text>
+  <circle cx="35" cy="175" r="6" fill="#673ab7"/><text x="48" y="180" font-size="13">Expense</text>
+  <circle cx="125" cy="175" r="6" fill="none" stroke="#5f6368"/><text x="138" y="180" font-size="13">Income</text>
+  <circle cx="35" cy="197" r="6" fill="none" stroke="#5f6368"/><text x="48" y="202" font-size="13">Transfer</text>
+  <circle cx="125" cy="197" r="6" fill="none" stroke="#5f6368"/><text x="138" y="202" font-size="13">Stock trade</text>
+  <text x="25" y="234" font-size="12" fill="#5f6368">Category</text>
+  <rect x="25" y="240" width="210" height="30" rx="4" fill="#fff" stroke="#d0d7de"/><text x="33" y="260" font-size="12">Eating out › Company restaurant ▾</text>
+  <text x="25" y="292" font-size="12" fill="#5f6368">Paid with</text>
+  <rect x="25" y="298" width="210" height="30" rx="4" fill="#fff" stroke="#d0d7de"/><text x="33" y="318" font-size="13">Cash ▾</text>
+  <text x="25" y="350" font-size="12" fill="#5f6368">Must-have / urgent? (outside my budget)</text>
+  <rect x="25" y="357" width="14" height="14" fill="#fff" stroke="#5f6368"/><text x="46" y="369" font-size="13">Yes</text>
+  <text x="25" y="396" font-size="12" fill="#5f6368">Date (leave empty for today)</text>
+  <rect x="25" y="402" width="210" height="24" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <rect x="25" y="434" width="80" height="24" rx="4" fill="#673ab7"/><text x="65" y="451" text-anchor="middle" font-size="13" fill="#fff">Submit</text>
+</svg>
+<figcaption>An expense in under 10 seconds: amount → type → category → paid with → Submit.</figcaption>
+</figure>
+<div>
+<h3>The entry types</h3>
+<div class="wrap"><table>
+<tr><th>Type</th><th>Use it for</th><th>Counts as</th></tr>
+<tr><td><b>Expense</b></td><td>Anything you buy or pay for (food, transport, shopping, bills…)</td><td>Spending</td></tr>
+<tr><td><b>Income</b></td><td>Salary, gift from parents, bonus, refund, dividend</td><td>Income</td></tr>
+<tr><td><b>Transfer</b></td><td>Moving your own money: Salary → Thndr, Thndr → Bank, Bank → Cash, paying the card, paying Valu, Bank → Funds &amp; gold</td><td><b>Neither</b></td></tr>
+<tr><td><b>Loan received</b></td><td>Money someone lent you (it creates a debt in "Loans I owe")</td><td>Debt, not income</td></tr>
+<tr><td><b>Stock trade</b></td><td>Buying or selling shares inside Thndr</td><td>Neither (money ↔ shares)</td></tr>
+</table></div>
+<div class="box tip"><b class="t">Date</b>In the Google Form you can leave it empty for today — the Date cell in Entries is then filled with the day you logged it, by itself (the next time you open the app). In the app the date is always saved (today unless you pick another day).</div>
+<div class="box"><b class="t">Must-have / urgent tick</b>Tick it for unavoidable spending (medicine, an urgent repair). It still leaves your account and appears in all totals, but it does <b>not</b> use up your budget limits.</div>
+</div>
+</div>
+
+<!-- 4 -->
+<h2 id="recipes">4. Everyday situations — exactly what to log</h2>
+<p>Find your situation, fill the form as shown. "→" means "Transfer from → Transfer to".</p>
+<div class="wrap"><table>
+<tr><th>Situation</th><th>Type</th><th>Fill in</th></tr>
+<tr><td>🍽️ Lunch at the company restaurant, 120 cash</td><td>Expense</td><td>Category <b>Eating out › Company restaurant</b>, Paid with <b>Cash</b> (or use its ⚡ quick link)</td></tr>
+<tr><td>🛒 Groceries with the debit card</td><td>Expense</td><td>Category <b>Food &amp; groceries</b>, Paid with <b>Bank (debit card)</b></td></tr>
+<tr><td>👕 Shopping with the credit card</td><td>Expense</td><td>Paid with <b>Credit card</b> (the card's "used" goes up automatically)</td></tr>
+<tr><td>🌐 Internet bill 900</td><td>Expense</td><td>Category <b>Internet bills</b>. It's on the recurring-bills list, so it counts in monthly limits only</td></tr>
+<tr><td>💼 Salary arrives in Thndr</td><td>Income</td><td>Source <b>Salary</b>, received into <b>Thndr cash</b></td></tr>
+<tr><td>🏦 Move money Thndr → bank</td><td>Transfer</td><td><b>Thndr cash → Bank (debit card)</b></td></tr>
+<tr><td>🏧 ATM withdrawal</td><td>Transfer</td><td><b>Bank (debit card) → Cash</b></td></tr>
+<tr><td>💳 Pay the credit card bill</td><td>Transfer</td><td><b>Bank (debit card) → Credit card</b> (never an Expense — the purchases were already counted)</td></tr>
+<tr><td>📆 Pay a Valu installment 7,220</td><td>Transfer</td><td><b>Bank (debit card) → Valu</b>. The Valu tab marks the month as paid</td></tr>
+<tr><td>📈 Buy shares in Thndr</td><td>Stock trade</td><td>Buy, stock, number of shares, price, Amount = the <b>total Thndr charged including fees</b></td></tr>
+<tr><td>📉 Sell shares in Thndr</td><td>Stock trade</td><td>Sell, stock, shares, price, Amount = the <b>total Thndr shows after fees</b></td></tr>
+<tr><td>💵 Dividend from a stock</td><td>Income</td><td>Source <b>Dividend</b>, into <b>Thndr cash</b>, note = the stock code (e.g. <span class="k">SCEM</span>)</td></tr>
+<tr><td>🤝 Borrowed 5,000 from a friend</td><td>Loan received</td><td>Into the account it went to, Lender = the name</td></tr>
+<tr><td>↩️ Paying the friend back</td><td>Transfer</td><td><b>Bank/Cash → Loans I owe</b></td></tr>
+<tr><td>🎁 Refund from a shop</td><td>Income</td><td>Source <b>Refund</b></td></tr>
+<tr><td>🪙 Put money into a money-market fund or gold</td><td>Transfer</td><td><b>Bank (debit card) → Funds &amp; gold</b>, then list it on the My plan tab</td></tr>
+</table></div>
+<div class="box warn"><b class="t">Made a mistake?</b>Open the <span class="k">Entries</span> tab, find the row, and fix the cell (or delete the row). Everything recalculates. Tip: if you delete a stock-trade row, check that night's email still lists your trades correctly.</div>
+
+<!-- 5 -->
+<h2 id="tabs">5. Tour of the tabs</h2>
+<div class="wrap"><table>
+<tr><th>Tab</th><th>What it shows</th><th>Your yellow cells</th></tr>
+<tr><td><b>Start here</b></td><td>Links and first steps</td><td>—</td></tr>
+<tr><td><b>Dashboard</b></td><td>Your full picture on one screen</td><td>—</td></tr>
+<tr><td><b>Accounts</b></td><td>Balance of Cash, Bank, Thndr cash, Funds &amp; gold, Credit card, Valu, Loans</td><td>"Opening balance" (column C)</td></tr>
+<tr><td><b>Entries</b></td><td>Every form answer, one row each</td><td>Fix mistakes here</td></tr>
+<tr><td><b>Lists</b></td><td>Categories (A), income sources (B), payment methods (C), usual items + quick links (D–H)</td><td>Add new names</td></tr>
+<tr><td><b>Budgets</b></td><td>Limits, spent, left, % used, "per day left", dues check, warnings</td><td>Name, period, limit</td></tr>
+<tr><td><b>Credit card</b></td><td>Limit, used, available, statement, due date, minimum, usage %</td><td>Limit, days, statement amount</td></tr>
+<tr><td><b>Valu</b></td><td>21-month schedule, paid/unpaid, months left, remaining total</td><td>Amount of each installment</td></tr>
+<tr><td><b>Planned</b></td><td>Future bills, needs and wants you plan to pay</td><td>Columns A–G</td></tr>
+<tr><td><b>Stocks</b></td><td>Your stocks + watchlist, your own stop-loss/target, market holidays</td><td>Code, names, starting shares, levels</td></tr>
+<tr><td><b>Portfolio</b></td><td>Value, profit/loss, allocation, vs EGX30, withdrawal helper</td><td>"Amount I need"</td></tr>
+<tr><td><b>Prices / Portfolio history</b></td><td>Daily closing prices and daily value history (automatic)</td><td>—</td></tr>
+<tr><td><b>Analysis</b></td><td>Market, advice per stock, ⚡ quick wins, 🌱 ideas, review, glossary</td><td>Risk settings</td></tr>
+<tr><td><b>Market</b></td><td>All EGX30 + EGX70 stocks, sector, Shariah index, purification %</td><td>Include? Yes/No</td></tr>
+<tr><td><b>My plan</b></td><td>Where your next pound goes, goals, funds &amp; gold, recurring bills, "Can I afford it?"</td><td>Settings, goals, holdings, bills</td></tr>
+<tr><td><b>Coach</b></td><td>Tips from your own numbers (EN + AR)</td><td>Saving goal, needs list</td></tr>
+<tr><td><b>Monthly review</b></td><td>Where last month's money went, vs previous months</td><td>Month to review</td></tr>
+<tr><td><b>Calc / Snapshots</b></td><td>Behind-the-scenes calculations — don't edit</td><td>—</td></tr>
+</table></div>
+
+<!-- 6 -->
+<h2 id="dash">6. Reading the Dashboard</h2>
+<figure>
+<svg viewBox="0 0 860 420" role="img" aria-label="Dashboard mock-up with blocks: budgets left to spend with progress bars, warnings, net worth and account balances, credit card status, Valu progress, upcoming dues, stocks summary and ideas, plan and coach tips. Numbers are illustrative only.">
+  <rect x="5" y="5" width="850" height="410" rx="8" fill="#fff" stroke="#d0d7de"/>
+  <text x="20" y="32" font-size="17" font-weight="bold">My money — dashboard (EGP)</text>
+  <text x="840" y="32" text-anchor="end" font-size="11" fill="#5f6368">SAMPLE numbers — for illustration</text>
+  <rect x="20" y="45" width="400" height="150" rx="6" fill="#f6f8fa"/>
+  <text x="30" y="65" font-size="13" font-weight="bold">BUDGETS — left to spend</text>
+  <text x="30" y="90" font-size="12">All spending (week)</text><rect x="170" y="80" width="200" height="12" fill="#e0e0e0"/><rect x="170" y="80" width="72" height="12" fill="#188038"/><text x="378" y="90" font-size="11">36%</text>
+  <text x="30" y="115" font-size="12">All spending (month)</text><rect x="170" y="105" width="200" height="12" fill="#e0e0e0"/><rect x="170" y="105" width="168" height="12" fill="#e37400"/><text x="378" y="115" font-size="11">84%</text>
+  <text x="30" y="140" font-size="12">Hanging out (week)</text><rect x="170" y="130" width="200" height="12" fill="#e0e0e0"/><rect x="170" y="130" width="110" height="12" fill="#f9ab00"/><text x="378" y="140" font-size="11">55%</text>
+  <text x="30" y="165" font-size="12">Eating out (month)</text><rect x="170" y="155" width="200" height="12" fill="#e0e0e0"/><rect x="170" y="155" width="200" height="12" fill="#c5221f"/><text x="378" y="165" font-size="11">102%</text>
+  <text x="30" y="187" font-size="11" fill="#5f6368">🟢 under 50% · 🟡 50% · 🟠 80% · 🔴 100%+</text>
+  <rect x="440" y="45" width="400" height="150" rx="6" fill="#fff6f5"/>
+  <text x="450" y="65" font-size="13" font-weight="bold">⚠️ WARNINGS RIGHT NOW</text>
+  <text x="450" y="90" font-size="12">🔴 Eating out: over the monthly limit</text>
+  <text x="450" y="112" font-size="12">🟠 Credit card usage 34% (keep it under 30%)</text>
+  <text x="450" y="134" font-size="12">📅 Valu installment due in 4 days</text>
+  <text x="450" y="156" font-size="12">🔔 Stock XXXX closed below your stop-loss</text>
+  <rect x="20" y="210" width="260" height="190" rx="6" fill="#e6f4ea"/>
+  <text x="30" y="230" font-size="13" font-weight="bold">NET WORTH &amp; ACCOUNTS</text>
+  <text x="30" y="255" font-size="12">Cash · Bank · Thndr cash</text>
+  <text x="30" y="277" font-size="12">Stocks (end-of-day value)</text>
+  <text x="30" y="299" font-size="12">Funds &amp; gold</text>
+  <text x="30" y="321" font-size="12">− Credit card owed</text>
+  <text x="30" y="343" font-size="12">− Valu left · − Loans</text>
+  <text x="30" y="375" font-size="13" font-weight="bold">= Net worth</text>
+  <rect x="300" y="210" width="260" height="190" rx="6" fill="#f6f8fa"/>
+  <text x="310" y="230" font-size="13" font-weight="bold">CARD · VALU · DUES</text>
+  <text x="310" y="255" font-size="12">Card: limit / used / available</text>
+  <text x="310" y="277" font-size="12">Card: statement, due date, minimum</text>
+  <text x="310" y="299" font-size="12">Valu: paid X of 21, months left</text>
+  <rect x="310" y="308" width="230" height="10" fill="#e0e0e0"/><rect x="310" y="308" width="66" height="10" fill="#1a73e8"/>
+  <text x="310" y="340" font-size="12">Upcoming dues (next 30 days)</text>
+  <text x="310" y="362" font-size="12">Cash + bank after dues</text>
+  <text x="310" y="384" font-size="12">This week / month spent, income vs expense</text>
+  <rect x="580" y="210" width="260" height="190" rx="6" fill="#e8f0fe"/>
+  <text x="590" y="230" font-size="13" font-weight="bold">STOCKS · IDEAS · PLAN · COACH</text>
+  <text x="590" y="255" font-size="12">Portfolio value, profit/loss, vs EGX30</text>
+  <text x="590" y="277" font-size="12">Hold / buy more / sell per stock</text>
+  <text x="590" y="299" font-size="12">⚡ quick wins &amp; 🌱 longer-term ideas</text>
+  <text x="590" y="321" font-size="12">💡 Money you could invest now</text>
+  <text x="590" y="343" font-size="12">My plan: next pound goes to…</text>
+  <text x="590" y="365" font-size="12">Top 3 coach tips · last backup</text>
+</svg>
+<figcaption>Layout of the Dashboard (sample, not your real numbers). On the phone, scroll down through the same blocks.</figcaption>
+</figure>
+<p><b>Net worth</b> = everything you have (cash, bank, Thndr cash, stocks, funds &amp; gold) minus everything you owe (credit card, Valu left, loans). If it grows month after month, you're on the right track.</p>
+
+<!-- 7 -->
+<h2 id="budgets">7. Budgets, limits &amp; warnings</h2>
+<h3>How one expense adds up</h3>
+<p>Every normal expense counts in <b>its own category limit</b> and in <b>All spending</b> for the <b>week AND the month</b>. Weeks run Sunday → Saturday.</p>
+<figure>
+<svg viewBox="0 0 820 220" role="img" aria-label="Diagram: an Eating out expense of 200 EGP adds 200 to Eating out monthly, All spending weekly and All spending monthly. An Internet recurring bill of 900 adds only to All spending monthly. A must-have expense adds to totals but not to limits.">
+  <defs><marker id="ar2" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5f6368"/></marker></defs>
+  <rect x="10" y="20" width="200" height="44" rx="8" fill="#e8f0fe" stroke="#1a73e8"/><text x="110" y="47" text-anchor="middle" font-size="13">🍽️ Eating out +200</text>
+  <rect x="10" y="88" width="200" height="44" rx="8" fill="#fef7e0" stroke="#e37400"/><text x="110" y="115" text-anchor="middle" font-size="13">🌐 Internet (recurring) +900</text>
+  <rect x="10" y="156" width="200" height="44" rx="8" fill="#f6f8fa" stroke="#5f6368"/><text x="110" y="183" text-anchor="middle" font-size="13">💊 Medicine (must-have) +300</text>
+  <rect x="420" y="10" width="190" height="40" rx="6" fill="#fff" stroke="#d0d7de"/><text x="515" y="35" text-anchor="middle" font-size="12">Eating out (month)</text>
+  <rect x="420" y="65" width="190" height="40" rx="6" fill="#fff" stroke="#d0d7de"/><text x="515" y="90" text-anchor="middle" font-size="12">All spending (week)</text>
+  <rect x="420" y="120" width="190" height="40" rx="6" fill="#fff" stroke="#d0d7de"/><text x="515" y="145" text-anchor="middle" font-size="12">All spending (month)</text>
+  <rect x="640" y="160" width="170" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="725" y="180" text-anchor="middle" font-size="12">Totals only</text><text x="725" y="196" text-anchor="middle" font-size="11" fill="#5f6368">(not limits)</text>
+  <line x1="210" y1="42" x2="418" y2="30" stroke="#1a73e8" stroke-width="2" marker-end="url(#ar2)"/>
+  <line x1="210" y1="42" x2="418" y2="85" stroke="#1a73e8" stroke-width="2" marker-end="url(#ar2)"/>
+  <line x1="210" y1="42" x2="418" y2="138" stroke="#1a73e8" stroke-width="2" marker-end="url(#ar2)"/>
+  <line x1="210" y1="110" x2="418" y2="142" stroke="#e37400" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar2)"/>
+  <text x="300" y="134" font-size="11" fill="#e37400">monthly only</text>
+  <line x1="210" y1="178" x2="637" y2="182" stroke="#5f6368" stroke-width="2" marker-end="url(#ar2)"/>
+</svg>
+<figcaption>Blue = normal expense (week + month). Orange dashed = recurring bill (month only). Grey = must-have (totals, not limits).</figcaption>
+</figure>
+<p>The daily email shows this as "<b>How today's spending adds up</b>", e.g. <i>Eating out +200 → Eating out (month) 1,200 / 4,000 · All spending (week) 900 / 2,500 · All spending (month) 5,000 / 12,000</i>.</p>
+<h3>Warning levels</h3>
+<div class="wrap"><table>
+<tr><th>Warning</th><th>When</th></tr>
+<tr><td>🟡 / 🟠 / 🔴 Budget</td><td>A limit reaches 50% / 80% / 100%</td></tr>
+<tr><td>💳 Card usage</td><td>Credit card used is above 30% of the limit</td></tr>
+<tr><td>📅 Due soon</td><td>Credit card or Valu due within 5 days (plus calendar reminders 5 days and 1 day before, 09:00)</td></tr>
+<tr><td>💸 Not enough cash</td><td>Cash + bank won't cover dues in the next 30 days (Thndr cash is not counted because withdrawals take time)</td></tr>
+<tr><td>🔔 Stocks</td><td>A stock you own closes at/below its stop-loss, at/above its target, or moves a lot in one day</td></tr>
+</table></div>
+
+<!-- 8 -->
+<h2 id="card">8. Credit card &amp; Valu</h2>
+<div class="grid">
+<div class="card"><h4>💳 Credit card tab</h4>
+<ul>
+<li><b>Available</b> = limit − what you owe.</li>
+<li>Card purchases → log as <b>Expense, Paid with Credit card</b>.</li>
+<li>Paying the bill → <b>Transfer Bank → Credit card</b>.</li>
+<li>Statement day 15, due day 5 (yellow cells — change if your bank changes them).</li>
+<li>When the statement arrives, copy its amount (and minimum, optional) from the bank app into the yellow table, so "still to pay" and "Paid in full ✓" are exact.</li>
+</ul>
+<div class="box tip"><b class="t">Best practice</b>Pay the <b>full statement</b> by the due date. Paying only the minimum costs interest.</div>
+</div>
+<div class="card"><h4>📆 Valu tab</h4>
+<ul>
+<li>21 monthly installments, generated automatically. Pay between the 1st and the 3rd of each month.</li>
+<li>Pay → log <b>Transfer Bank → Valu</b>. The next unpaid month turns "Paid".</li>
+<li>Shows months left and the remaining total.</li>
+<li>Calendar reminder 5 days and 1 day before each due date.</li>
+</ul>
+</div>
+</div>
+
+<!-- 9 -->
+<h2 id="stocks">9. Stocks: your Thndr portfolio</h2>
+<div class="box"><b class="t">Why manual?</b>Thndr has no official public connection for personal apps, and we never use your Thndr password. You tell the app what you buy and sell (one form entry); the app gets the <b>prices</b> by itself.</div>
+<h3>Stocks tab</h3>
+<ul>
+<li>One row per stock: EGX code (e.g. <span class="k">SCEM</span>), English name, Arabic name, starting shares and average price (what you held before you began logging trades), start date.</li>
+<li><span class="y">Stop-loss</span> and <span class="y">Target</span> columns: type your own levels if you want; empty = the app suggests them.</li>
+<li><b>Market holidays</b> column: add Egyptian public holidays so the app knows the EGX is closed.</li>
+<li>To follow a new stock, type its code and names in an empty row — it joins the form list and price updates.</li>
+</ul>
+<h3>Portfolio tab</h3>
+<ul>
+<li><b>Value</b>, <b>average cost</b>, <b>unrealized</b> profit/loss (not sold yet) and <b>realized</b> profit/loss (from sales).</li>
+<li><b>Allocation</b> per stock (amount and %), daily value history, and your return vs the <b>EGX30</b> index.</li>
+<li><b>💡 Money you could invest now</b> = cash + bank + Thndr cash − card and Valu due in 30 days − rest of this month's budget − planned items. The app never suggests investing money you need for dues.</li>
+</ul>
+<h3>Prices</h3>
+<p>Closing prices load at about <b>18:00</b> on trading days (Sunday–Thursday), retrying at 20:00 and 22:00 if needed. During the trading day (Phase 9) the stocks you hold also get a <b>live price, about 15 minutes late</b>, every 30 minutes from 10:30 to 14:00 and at 14:45; on Friday, Saturday and holidays catch-ups run at 11:00 and 17:00. Source: <b>EODHD</b> free plan (20 calls/day, 1 call per stock) and <b>Yahoo Finance</b> as an unofficial free backup (closing prices only — Yahoo has no same-day prices for Egyptian stocks). EODHD calls are kept for <b>your</b> stocks (live prices and closing prices); the ~100 Market-list stocks use Yahoo first and only use EODHD calls left over after your closing prices are loaded. The newest automatic price always beats "My price". In the app, <b>📈 Stocks → Prices</b> shows the last and next update and has <b>🔄 Update prices now</b>.</p>
+
+<!-- 10 -->
+<h2 id="analysis">10. Daily analysis, quick wins &amp; ideas</h2>
+<p>Every trading day the app analyses the EGX30 index, your stocks, and all included EGX30 + EGX70 stocks (conventional banks and non-Shariah names excluded; Islamic banks such as Al Baraka and Faisal included). Results appear on the <span class="k">Analysis</span> tab, the Dashboard and the 23:00 email — in English and Arabic.</p>
+<div class="grid">
+<div class="card"><h4>📊 My stocks</h4>For each stock: <b>Hold / Buy more / Sell part / Sell</b>, a confidence level (Low / Medium / High), stop-loss, target and every reason (trend, RSI, moving averages, volume, support/resistance).</div>
+<div class="card"><h4>⚡ Quick wins (days–4 weeks)</h4>Up to 3 short-term setups (breakout, bounce, oversold, pullback) with entry, stop-loss, target, risk/reward, number of shares, a "give up by" date, and whether it beats your weakest stock (should you switch?).</div>
+<div class="card"><h4>🌱 Longer-term ideas (1–12 months)</h4>Strongest stocks you don't own, why they suit a longer hold, and a comparison with every stock you own — even when you have no free money, so you can decide to switch.</div>
+<div class="card"><h4>🧾 Performance review</h4>Profit/loss, which past buys and sells worked, win/loss rate, average gain vs loss, concentration and sector risk, and tips to improve.</div>
+</div>
+<h3>How to read one quick win</h3>
+<figure>
+<svg viewBox="0 0 820 230" role="img" aria-label="Price chart sketch: a stock moves sideways under a ceiling, then breaks above it on high volume. Marked: entry, stop-loss below the old ceiling, target at twice the risk above the entry.">
+  <line x1="40" y1="200" x2="800" y2="200" stroke="#d0d7de"/>
+  <polyline points="40,130 80,140 120,128 160,142 200,132 240,144 280,130 320,141 360,129 400,140 440,131 480,138 520,95" fill="none" stroke="#1f2328" stroke-width="2.5"/>
+  <line x1="40" y1="124" x2="520" y2="124" stroke="#e37400" stroke-dasharray="6 4"/><text x="45" y="117" font-size="12" fill="#e37400">old ceiling (20-session high)</text>
+  <line x1="520" y1="95" x2="800" y2="95" stroke="#1a73e8" stroke-width="2"/><text x="640" y="89" font-size="12" fill="#1a73e8">Entry ≈ today's close</text>
+  <line x1="520" y1="133" x2="800" y2="133" stroke="#c5221f" stroke-width="2"/><text x="560" y="150" font-size="12" fill="#c5221f">Stop-loss: just under the old ceiling</text>
+  <line x1="520" y1="37" x2="800" y2="37" stroke="#188038" stroke-width="2"/><text x="640" y="31" font-size="12" fill="#188038">Target = entry + 2 × risk</text>
+  <line x1="790" y1="95" x2="790" y2="133" stroke="#c5221f" stroke-width="5"/><text x="770" y="118" text-anchor="end" font-size="11" fill="#c5221f">risk</text>
+  <line x1="790" y1="37" x2="790" y2="95" stroke="#188038" stroke-width="5"/><text x="770" y="70" text-anchor="end" font-size="11" fill="#188038">reward</text>
+  <rect x="40" y="182" width="12" height="18" fill="#9aa0a6"/><rect x="120" y="185" width="12" height="15" fill="#9aa0a6"/><rect x="200" y="183" width="12" height="17" fill="#9aa0a6"/><rect x="280" y="184" width="12" height="16" fill="#9aa0a6"/><rect x="360" y="182" width="12" height="18" fill="#9aa0a6"/><rect x="440" y="184" width="12" height="16" fill="#9aa0a6"/><rect x="514" y="160" width="12" height="40" fill="#1a73e8"/>
+  <text x="530" y="195" font-size="11" fill="#1a73e8">volume 2× normal</text>
+</svg>
+<figcaption>A "breakout": a ceiling that held for a month breaks on strong volume. Reward is at least 2× the risk.</figcaption>
+</figure>
+<ol class="steps">
+  <li><b>Setup &amp; what happened</b> — e.g. "Closed at 31.50, above the 20-session high of 30.60, with 2.3× normal volume; RSI 58."</li>
+  <li><b>Why the stop-loss is there</b> — if the price falls back under it, the idea failed; get out with a small loss.</li>
+  <li><b>Confidence</b> — how many of 4 supporting points agree (✓/✗): price above its 50-day average, EGX30 in an up-trend, strong volume, risk/reward ≥ 2.5.</li>
+  <li><b>Plan</b> — buy around X, stop-loss Y, target Z, number of shares from your risk setting, what you'd lose or gain (fees included), and the "give up by" date.</li>
+  <li><b>vs your weakest stock</b> — green "Better than…" means switching part of that stock could make sense; otherwise "keep".</li>
+</ol>
+<h3>Your risk settings (Analysis tab, yellow cells)</h3>
+<div class="wrap"><table>
+<tr><th>Setting</th><th>Meaning</th></tr>
+<tr><td>Risk per trade</td><td>Most you accept to lose on one longer-term idea if its stop-loss is hit (guideline 1–2% of your Thndr money)</td></tr>
+<tr><td>Risk per QUICK-WIN trade <span class="y">5%</span></td><td>Your choice. ⚠️ Five stop-losses in a row ≈ 23% of your Thndr money. Lower it any time.</td></tr>
+<tr><td>Max share of one stock</td><td>Stops one stock becoming too big a part of your portfolio</td></tr>
+<tr><td>Big move alert</td><td>Daily move (e.g. 5%) that triggers a 🔔 alert</td></tr>
+<tr><td>Fee</td><td>Thndr fee per trade; empty = calculated from your logged trades</td></tr>
+</table></div>
+<h3>Market tab</h3>
+<p>All EGX30 + EGX70 stocks with sector, EGX33 Shariah-index membership and purification %. Set <span class="y">Include?</span> to <b>No</b> to keep a stock out of ideas and price loading, or <b>Yes</b> to add it back.</p>
+<div class="box stop"><b class="t">Important</b>This is analysis to help your decisions, based on past prices — not guaranteed or licensed financial advice. Confidence levels are estimates, never certainties. Always set a stop-loss, and never use money needed for the credit card, Valu or this month's budget.</div>
+
+<!-- 10b -->
+<h2 id="tech">10b. The technical analyst (grades, setups, actions)</h2>
+<p>Once Phase 10 is installed, the "My stocks", quick wins and ideas above are produced by the <b>technical analyst</b>. It looks only at <b>price and volume</b> (that is what "technical analysis" means) and checks every stock on the Market list the same way, with fixed rules, so you can always see <b>why</b>.</p>
+<h3>Two grades for every stock</h3>
+<figure>
+<svg viewBox="0 0 820 120" role="img" aria-label="Grade scale from 0 to 100: F below 35, D 35 to 49, C 50 to 64, B 65 to 79, A 80 and above.">
+  <rect x="20" y="30" width="287" height="36" fill="#c5221f"/><rect x="307" y="30" width="123" height="36" fill="#e37400"/>
+  <rect x="430" y="30" width="123" height="36" fill="#f9ab00"/><rect x="553" y="30" width="123" height="36" fill="#34a853"/><rect x="676" y="30" width="124" height="36" fill="#188038"/>
+  <g font-size="16" font-weight="bold" fill="#fff" text-anchor="middle"><text x="163" y="54">F</text><text x="368" y="54">D</text><text x="491" y="54">C</text><text x="614" y="54">B</text><text x="738" y="54">A</text></g>
+  <g font-size="12" fill="#5f6368" text-anchor="middle"><text x="20" y="84">0</text><text x="307" y="84">35</text><text x="430" y="84">50</text><text x="553" y="84">65</text><text x="676" y="84">80</text><text x="800" y="84">100</text></g>
+  <text x="20" y="108" font-size="12">Score = share of checks passed (important checks count double; ➖ "neutral" counts half)</text>
+  <text x="20" y="20" font-size="12" fill="#5f6368">weak / falling</text><text x="800" y="20" font-size="12" fill="#5f6368" text-anchor="end">strong / rising</text>
+</svg>
+<figcaption>Every stock gets a short-term grade and a long-term grade on this scale.</figcaption>
+</figure>
+<div class="grid">
+<div class="card"><h4>⚡ Short-term grade (days to 4 weeks)</h4>Is the <b>momentum</b> with you right now? Checks: price above its 20-day average (EMA20), MACD above its signal, MACD bars growing, RSI in the healthy 50–70 zone, Stochastic turning up, ADX (a real trend), money flowing in (CMF), buying volume (OBV), room up to the <b>nearest ceiling</b> (a resistance, a moving average above the price, or the 10-day high — whichever is closest), 1-month strength vs EGX30, market mood, and a candle pattern if one appears (a candle on less volume than usual counts as ➖ "needs confirmation", not ✅).</div>
+<div class="card"><h4>🌱 Long-term grade (months)</h4>Is it a <b>healthy long uptrend</b>? Checks: above the 200-day average, 50-day above 200-day (➖ if the 50-day is above but falling), 200-day rising, within 25% of its 1-year high, at least 25% above its 1-year low, 6-month strength vs EGX30, strength rank among all stocks, higher highs and lows, 3-month buying volume (➖ "not confirmed" if the price fell more than 5% in those 3 months), and enough trading (at least 1 million EGP a day). <b>Cap:</b> a stock below its 200-day average that is making lower highs and lower lows can get <b>C at most</b>.</div>
+</div>
+<p>On the stock's page each check shows <b>✅</b> (passed), <b>❌</b> (failed) or <b>➖</b> (neutral: no clear signal, or not enough history yet), always with the real number, e.g. "✅ RSI 61 — healthy momentum".</p>
+<h3>🔭 Next sessions (1 day – 2 weeks)</h3>
+<p>Under "What should I do?" the stock page shows a very-short-term card:</p>
+<ul>
+  <li><b>Lean</b> — 🟢 leaning up, 🟡 sideways or 🔴 leaning down, from 5 quick signals (price vs its 5-day average, 5-day vs 10-day average, Stochastic, MACD bars, last 3 sessions).</li>
+  <li><b>Usual range</b> for the next session, the next week and the next 2 weeks, from the stock's usual daily move (ATR). About 2 in 3 sessions stay inside it. It is a range, <b>not a price prediction</b>.</li>
+  <li><b>Pivot levels</b> for the next session (R1/R2 ceilings, pivot, S1/S2 floors) — levels many traders watch.</li>
+  <li><b>What to watch</b> — "a close above X opens the way to Y; a close below Z opens the way to W".</li>
+  <li><b>Track record</b> — how often the same lean was right on this stock 5 sessions later in the last year, compared with all days. If it is not clearly better, the card says to treat it lightly.</li>
+</ul>
+<h3>Setups — what makes a short-term idea</h3>
+<div class="wrap"><table>
+<tr><th>Setup</th><th>What happened (in plain words)</th></tr>
+<tr><td>Breakout</td><td>Closed above its highest price of the last 20 days, with more volume than usual</td></tr>
+<tr><td>Squeeze breakout</td><td>The price was unusually calm (Bollinger bands very narrow), then jumped out of the range</td></tr>
+<tr><td>Pullback</td><td>In an uptrend, it dipped back to its 20-day average and bounced</td></tr>
+<tr><td>Bounce</td><td>Near a floor (support) with RSI turning up from low levels</td></tr>
+<tr><td>MACD cross</td><td>The MACD line crossed above its signal line — momentum turning up</td></tr>
+<tr><td>🔄 Turnaround</td><td>A falling stock shows several of 7 early "turning" signs (e.g. back above its 50-day average, RSI turning up, a higher low). Early and riskier: <b>half size</b>, confidence Medium at most</td></tr>
+</table></div>
+<p>Each idea comes with: <b>entry</b>, <b>stop-loss</b> (below the recent low or a multiple of the normal daily move, never more than 10% away), <b>Target 1 and Target 2</b>, reward/risk, <b>confidence</b>, a "give up by" date (about 4 weeks), how many shares fit your risk rule and your free money, <b>past signals</b> (how the same setup did on that stock in the last year — information only, a stock is never hidden because of it) and whether it beats your weakest stock.</p>
+<p><b>Long-term ideas</b> need a long grade of at least 70, a healthy uptrend, a price near the 1-year high, and to be stronger than 80% of all stocks.</p>
+<h3>Market mood</h3>
+<p>🟢 <b>Good</b>: most stocks are above their 50-day average and EGX30 is rising — normal sizes. 🟡 <b>Mixed</b>: be selective. 🔴 <b>Bad</b>: most stocks are falling — new short-term ideas only with grade <b>A</b> and at <b>half risk</b>.</p>
+<h3>What it says about your stocks</h3>
+<div class="wrap"><table>
+<tr><th>Action</th><th>When (checked in this order)</th></tr>
+<tr><td>Sell / exit</td><td>The price is at or below your stop-loss, or both grades are F (below 35)</td></tr>
+<tr><td>Take some profit</td><td>The target is reached, or RSI is 78+ and you are more than 10% in profit — sell about a third</td></tr>
+<tr><td>Reduce (sell about half)</td><td>Both grades are below 50</td></tr>
+<tr><td>Buy more</td><td>Strong on both (long 70+, short 65+), not overheated (RSI under 70), you have free money, and it is not already too big a part of your stocks</td></tr>
+<tr><td>Hold — raise your stop-loss</td><td>You are 5%+ in profit and the trend is up: move the stop up (a "trailing stop") to protect the gain</td></tr>
+<tr><td>Hold</td><td>No strong reason to act</td></tr>
+</table></div>
+<h3>When it scans</h3>
+<ul>
+  <li><b>12:30</b> (Sun–Thu): provisional scan during trading with ~15-minute-late Yahoo prices (today's volume is estimated for the full day). No alert emails.</li>
+  <li><b>15:00</b> (Sun–Thu): scan after the close. Alerts on.</li>
+  <li><b>After 18:00</b>: final grades with the official closing prices. This is what the 23:00 email uses.</li>
+  <li>Fri/Sat/holidays: the last trading day's grades stay (the email says which day). <b>Investments → Scan all stocks now</b> or the app's 🔍 button re-grades at any time.</li>
+</ul>
+<h3>Scanner tab (sheet)</h3>
+<p>The <span class="k">Scanner</span> tab lists every stock with its tag (<b>Mine</b>, <b>Short idea</b>, <b>Turnaround</b>, <b>Long idea</b> or nothing), both grades, setup, action, entry/stop/target, liquidity and purification %. It is rewritten by every scan — don't type in it.</p>
+<div class="box warn"><b class="t">Switch it on once (computer, Apps Script)</b>Click <b>＋</b> → <b>Script</b> → name it <b>Phase10</b> → paste <b>Phase10.gs</b>. Replace <b>Phase4</b>, <b>Phase5</b>, <b>App</b> and <b>AppPage</b> with the new versions. Save, choose <b>setupPhase10</b> in the function list → <b>Run</b> → allow. Then <b>Deploy → Manage deployments</b> → ✏️ → <b>New version</b> → <b>Deploy</b>.</div>
+<div class="box stop"><b class="t">Honest limits</b>Grades describe the <b>chart</b>, not the company: no news, results or valuation. Every analysis now says so at the bottom of "What should I do?", and warns ⏳ when a newer closing price should exist but is not loaded yet. Check the latest company results (for example on Mubasher) before buying — a big drop in profits can outweigh a good chart. A grade A stock can still fall — that is why every idea has a stop-loss. Educational analysis only, not licensed advice.</div>
+
+<!-- 10c -->
+<h2 id="analyse">10c. Analyse any stock &amp; check that prices are right</h2>
+<h3>🔎 "What should I do with this stock?" (phone, My Money app)</h3>
+<ol>
+  <li>Open <b>📈 Stocks</b>. Near the top is the card <b>🔎 Analyse a stock</b>.</li>
+  <li>Type the code (for example <span class="k">SWDY</span>) or part of the name (for example <span class="k">sewedy</span>). Suggestions appear while you type.</li>
+  <li>Tap <b>Analyse</b>. If several stocks match (e.g. "cement"), tap the one you mean.</li>
+  <li>The stock screen opens: price and chart, then the card <b>🧭 What should I do?</b>, then the checklists, price levels and indicators that explain it. Use the phone's Back button to return.</li>
+</ol>
+<p>Your own stocks and today's ideas use the latest scan. Any other stock is analysed on the spot (up to about 30 seconds) with your saved closing prices plus two years of free Yahoo prices. The rules are exactly the same as for the daily ideas, so the answer never contradicts the email.</p>
+<div class="wrap"><table>
+<tr><th>Answer</th><th>What it means</th></tr>
+<tr><td>⚡ Buy for a short trade</td><td>A setup passed every check today. The plan shows where to buy, the stop-loss, the targets and how many shares fit your risk rule.</td></tr>
+<tr><td>🔄 Early turnaround — small buy only</td><td>A falling stock shows first signs of turning up. Half size only.</td></tr>
+<tr><td>🌱 Buy for the long term</td><td>A healthy uptrend, near its 1-year high and stronger than 80% of stocks. Buy in parts.</td></tr>
+<tr><td>👀 Watch</td><td>One grade is good (B or better), but there is no safe entry today. It says which grade is good and which is weak, and the price to wait for (a breakout above the 20-day high, or a dip that closes back up).</td></tr>
+<tr><td>⏸️ No clear signal — wait</td><td>A mixed picture. Better-graded stocks are in the Scanner.</td></tr>
+<tr><td>⛔ Avoid for now</td><td>Both grades are weak — buying a falling stock is a common mistake.</td></tr>
+<tr><td>⛔ Avoid — too little trading</td><td>Less than about 1 million EGP traded per day: hard to sell at a fair price.</td></tr>
+<tr><td>🚫 Not suggested</td><td>Your filter leaves it out (conventional bank, Eastern Company, or "Include? = No"). Grades are shown for information only.</td></tr>
+<tr><td>⚠️ Prices are old / Not enough history</td><td>The stock may be suspended or new. No buy advice.</td></tr>
+<tr><td>💼 (your stock)</td><td>The action for your shares: Hold, Buy more, Take some profit, Reduce or Sell.</td></tr>
+</table></div>
+
+<h3>✔️ Check that the app's prices match the official ones (phone)</h3>
+<svg viewBox="0 0 360 200" width="100%" style="max-width:420px" role="img" aria-label="Example of one stock in Check my prices: saved close 81.60 from EODHD, Yahoo also shows 81.60 as a second opinion only, a Mubasher link, the button It matches the official close, and Correct this price">
+  <rect x="1" y="1" width="358" height="198" rx="12" fill="#fff" stroke="#e3e7ee"/>
+  <rect x="1" y="1" width="5" height="198" fill="#f9ab00"/>
+  <text x="16" y="24" font-size="14" font-weight="700" fill="#1d2330">SCEM</text>
+  <text x="16" y="48" font-size="12" fill="#1d2330">Saved close of 2026-12-24</text><text x="340" y="48" font-size="12" text-anchor="end" fill="#1d2330">81.60</text>
+  <text x="16" y="66" font-size="11" fill="#667085">Source: EODHD</text>
+  <text x="16" y="86" font-size="11" fill="#667085">✓ This is the latest trading day (2026-12-24).</text>
+  <text x="16" y="106" font-size="12" fill="#1d2330">🟡 Second opinion only: Yahoo shows 81.60 (0.0%).</text>
+  <text x="16" y="128" font-size="12" fill="#1a73e8">Open SCEM on Mubasher to see the close ↗</text>
+  <rect x="16" y="140" width="328" height="26" rx="8" fill="#1a73e8"/>
+  <text x="180" y="157" font-size="12" text-anchor="middle" fill="#fff">✔️ It matches the official close (81.60 on 2026-12-24)</text>
+  <text x="16" y="188" font-size="12" fill="#1a73e8">▸ Correct this price</text>
+</svg>
+<div class="box"><b class="t">Important: what the app can and cannot check</b>The app <b>cannot read the official EGX close by itself</b> (EGX has no free data feed). Yahoo and EODHD are <b>second opinions</b>: if they agree, that is a good sign, but it is not proof. A price becomes <b>✅ confirmed official</b> only when <b>you</b> compare it with the official close and tap <b>It matches the official close</b> (or correct it).</div>
+<ol>
+  <li>Open <b>📈 Stocks</b> → in the <b>Prices</b> card tap <b>✔️ Check my prices (compare with the official close)</b>.</li>
+  <li>The top line counts your stocks: <b>✅ Confirmed official by you</b>, <b>🟡 Yahoo agrees (not official)</b>, <b>⚠️ Sources disagree</b>.</li>
+  <li>Each stock shows the <b>saved close</b>, its <b>date</b>, its <b>source</b> (EODHD, Yahoo, or "You (official)") and whether it is the latest trading day.</li>
+  <li>Tap <b>Open … on Mubasher to see the close</b> (or look on the EGX website egx.com.eg) and compare the <b>Close</b> for the <b>same date</b>.</li>
+  <li>Same number? Tap <b>✔️ It matches the official close</b>. The stock turns <b>✅ Confirmed by you</b> and its source becomes "You (official)". Automatic price loads never overwrite it.</li>
+  <li>Different number? Open <b>Correct this price</b> (see below).</li>
+  <li>To check another stock, type its code in <b>Check another stock</b>.</li>
+</ol>
+<div class="box"><b class="t">When to check</b>After <b>18:00</b> on a trading day, or on <b>Friday/Saturday</b>. During the day (10:00–14:30) the app shows live prices that are about 15 minutes late and keep changing, and the official close is only set by the closing auction (about 14:15–14:25). A tiny difference (under 0.5%) between sources is normal.</div>
+<div class="box warn"><b class="t">If a price is wrong</b>Open <b>Correct this price</b> under that stock, check the date, type the official close (e.g. 81.60) and tap <b>Save the official price</b>. Your values update at once; the grades use it from the next scan. You can also tap <b>Check with EODHD</b> (uses 1 of the 20 daily calls; only offered while at least 5 calls are left). A missing day can only be added for the latest trading day.</div>
+<div class="box warn"><b class="t">Install (computer, Apps Script)</b>Replace <b>Phase4</b>, <b>Phase10</b>, <b>App</b> and <b>AppPage</b> with the new versions → Save → <b>Deploy → Manage deployments</b> → ✏️ → <b>New version</b> → <b>Deploy</b>. No setup function to run.</div>
+
+<!-- 11 -->
+<h2 id="withdraw">11. Taking money out of Thndr</h2>
+<div class="box"><b class="t">Easiest: use the app</b>In My Money → <b>📈 Stocks</b> → <b>💸 Need cash from Thndr?</b> the same plan appears with buttons that log the sale and the transfer for you (see <a href="#app">2b</a>). The steps below are the sheet way.</div>
+<h3>Step 1 — ask the app what to sell</h3>
+<ol class="steps">
+  <li>Open the <span class="k">Portfolio</span> tab → section <b>"NEED CASH FROM THNDR?"</b> (around row 32).</li>
+  <li>Type the amount (e.g. <span class="y">1000</span>) in the yellow cell <b>"Amount I need (EGP)"</b>.</li>
+  <li>Read the numbered plan that appears: Thndr cash is used first; then the stock with the <b>lowest technical grade</b> is sold first (so you keep the ones the analyst likes).</li>
+  <li>Clear the cell when done. If nothing appears: <b>Investments → Recalculate portfolio</b>.</li>
+</ol>
+<div class="box warn"><b class="t">T+2</b>Money from a sale reaches Thndr cash 2 trading days later. Thndr "Instant Settlement" makes it usable now for about 0.3%. Sell slightly extra to cover fees.</div>
+<h3>Step 2 — log what you did (two entries)</h3>
+<figure>
+<svg viewBox="0 0 820 150" role="img" aria-label="Flow: shares, Stock trade Sell, Thndr cash, Transfer, Bank debit card, Transfer, Cash. Shares go down and the bank goes up; none of it counts as income or spending.">
+  <defs><marker id="ar3" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5f6368"/></marker></defs>
+  <rect x="10" y="45" width="140" height="56" rx="8" fill="#e8f0fe" stroke="#1a73e8"/><text x="80" y="70" text-anchor="middle" font-size="13">📈 Shares</text><text x="80" y="88" text-anchor="middle" font-size="11" fill="#5f6368">quantity ↓</text>
+  <rect x="240" y="45" width="140" height="56" rx="8" fill="#e6f4ea" stroke="#188038"/><text x="310" y="78" text-anchor="middle" font-size="13">Thndr cash</text>
+  <rect x="470" y="45" width="160" height="56" rx="8" fill="#e6f4ea" stroke="#188038"/><text x="550" y="78" text-anchor="middle" font-size="13">Bank (debit card)</text>
+  <rect x="720" y="45" width="90" height="56" rx="8" fill="#e6f4ea" stroke="#188038"/><text x="765" y="78" text-anchor="middle" font-size="13">Cash</text>
+  <line x1="150" y1="73" x2="238" y2="73" stroke="#5f6368" stroke-width="2" marker-end="url(#ar3)"/><text x="194" y="35" text-anchor="middle" font-size="11">A: Stock trade</text><text x="194" y="125" text-anchor="middle" font-size="11">Sell</text>
+  <line x1="380" y1="73" x2="468" y2="73" stroke="#5f6368" stroke-width="2" marker-end="url(#ar3)"/><text x="424" y="35" text-anchor="middle" font-size="11">B: Transfer</text>
+  <line x1="630" y1="73" x2="718" y2="73" stroke="#5f6368" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar3)"/><text x="674" y="35" text-anchor="middle" font-size="11">optional: Transfer</text><text x="674" y="125" text-anchor="middle" font-size="11">(ATM)</text>
+</svg>
+<figcaption>None of these count as income or spending. Only what you later spend (Expense) uses your budget.</figcaption>
+</figure>
+<div class="wrap"><table>
+<tr><th></th><th>A — when you sell</th><th>B — when money leaves Thndr</th></tr>
+<tr><td>Type</td><td>Stock trade</td><td>Transfer</td></tr>
+<tr><td>Details</td><td>Buy or sell = <b>Sell</b>, Stock, Number of shares, Price per share</td><td>Transfer from <b>Thndr cash</b> → to <b>Bank (debit card)</b></td></tr>
+<tr><td>Amount</td><td>Total Thndr shows <b>after fees</b> (in the app you don't type it: shares × price − fees)</td><td>The amount withdrawn</td></tr>
+<tr><td>Effect</td><td>Shares ↓, Thndr cash ↑, realized profit/loss recorded</td><td>Thndr cash ↓, Bank ↑</td></tr>
+</table></div>
+
+<!-- 12 -->
+<h2 id="plan">12. My plan: goals, funds, gold &amp; recurring bills</h2>
+<p>The <span class="k">My plan</span> tab answers "where should my next pound go?" using only <b>free money</b> (after card, Valu, planned items and this month's budget). Outside stocks, only Shariah-compliant options are suggested.</p>
+<div class="wrap"><table>
+<tr><th>Section</th><th>What you do</th></tr>
+<tr><td>MY SETTINGS</td><td>Emergency-fund months, inflation, money-market yield, target mix (stocks / money-market / gold)</td></tr>
+<tr><td>CAN I AFFORD IT?</td><td>Type a price, how you'd pay (cash, card in full, installments) and months → the app says yes/no and why</td></tr>
+<tr><td>MY GOALS</td><td>Goal name, amount, date, priority (e.g. the car). The plan funds them in order. Money needed within ~1 year goes to a Shariah money-market fund, not stocks</td></tr>
+<tr><td>FUNDS, GOLD &amp; ISLAMIC SAVINGS</td><td>What you hold, units/grams, price — update the price about once a week. Net worth uses today's value</td></tr>
+<tr><td>SUBSCRIPTIONS &amp; RECURRING BILLS</td><td>Name, amount, every (Month / 3 months / Year), next date, Keep/Review/Cancel, "logged in the form as". Counts in <b>monthly limits only</b>. Calendar reminder 3 days before</td></tr>
+<tr><td>SUMMARY</td><td>Automatic — also on the Dashboard</td></tr>
+</table></div>
+<div class="box tip"><b class="t">Add a new recurring bill (e.g. gym)</b>Fill an empty yellow row in "Subscriptions &amp; recurring bills": name, amount, "Month", next date, Keep, and in "Logged in the form as" pick the category you'll use in the form.</div>
+
+<!-- 13 -->
+<h2 id="coach">13. Coach &amp; monthly review</h2>
+<div class="grid">
+<div class="card"><h4>🧑‍🏫 Coach tab</h4>Tips from <i>your</i> numbers, most important first (EN + AR): emergency fund, paying the card in full, 50/30/20 needs/wants/savings, saving before investing, small cash leaks, and not investing money needed for dues. Yellow cells: your saving goal and which categories are "needs".</div>
+<div class="card"><h4>📅 Monthly review tab</h4>Where last month's money went, vs the month before and your 3-month average, unusual categories, the biggest expenses, budgets kept or broken, needs/wants/savings split. Type any month (e.g. <span class="k">1/11/2026</span>) to review it. Emailed on the 1st.</div>
+</div>
+<p><b>Saved</b> = income − spending − installments (Valu and loan repayments). Card payments aren't subtracted again — the purchases were already counted.</p>
+
+<!-- 14 -->
+<h2 id="auto">14. What runs automatically</h2>
+<figure>
+<svg viewBox="0 0 860 220" role="img" aria-label="Daily timeline in Cairo time: 09:00 calendar reminders, 10:30 to 14:45 live prices every 30 minutes on trading days, 12:30 and 15:00 technical scans, 14:30 EGX closes, 18:00 prices load with retries at 20:00 and 22:00 and the final analysis, 22:00 report booked, 23:00 daily report email and backup. Saturday 10:00 weekly outlook; 1st of month 09:00 monthly review.">
+  <line x1="40" y1="90" x2="830" y2="90" stroke="#1f2328" stroke-width="3"/>
+  <g font-size="11" text-anchor="middle" fill="#5f6368">
+    <text x="40" y="112">00:00</text><text x="237" y="112">06:00</text><text x="435" y="112">12:00</text><text x="632" y="112">18:00</text><text x="830" y="112">24:00</text>
+  </g>
+  <circle cx="336" cy="90" r="7" fill="#1a73e8"/><text x="336" y="70" text-anchor="middle" font-size="12">09:00 📅 reminders</text>
+  <circle cx="518" cy="90" r="7" fill="#9aa0a6"/><text x="518" y="140" text-anchor="middle" font-size="12">14:30 EGX closes</text>
+  <line x1="386" y1="78" x2="526" y2="78" stroke="#188038" stroke-width="4"/><text x="456" y="166" text-anchor="middle" font-size="11" fill="#188038">10:30–14:45 live prices every 30 min</text>
+  <circle cx="632" cy="90" r="7" fill="#188038"/><text x="632" y="50" text-anchor="middle" font-size="12">18:00 📈 prices + analysis</text>
+  <text x="632" y="66" text-anchor="middle" font-size="11" fill="#5f6368">(retry 20:00, 22:00)</text>
+  <circle cx="764" cy="90" r="7" fill="#e37400"/><text x="764" y="140" text-anchor="middle" font-size="12">22:00 books report</text>
+  <circle cx="797" cy="90" r="9" fill="#c5221f"/><text x="790" y="30" text-anchor="middle" font-size="12" font-weight="bold">23:00 ✉️ daily report</text><text x="790" y="166" text-anchor="middle" font-size="12">+ 💾 backup</text>
+  <text x="40" y="192" font-size="12">Also: Fri/Sat 11:00 + 17:00 price catch-up · Saturday 10:00 weekly outlook · 1st of month 09:00 monthly review · stock alerts after the price update</text>
+  <text x="40" y="212" font-size="12" fill="#1a73e8">🔍 Technical analyst (Sun–Thu): scan of every stock at 12:30 (during trading) and 15:00 (after the close), final grades after 18:00</text>
+</svg>
+<figcaption>Cairo time. Prices and analysis run on trading days (Sun–Thu); the 23:00 report runs every day.</figcaption>
+</figure>
+<div class="box"><b class="t">Does my computer need to be on?</b><b>No.</b> All of this runs on Google's servers. Your phone and computer can be off. If Google is briefly down, the next run catches up (prices retry; the report runs again the next night).</div>
+
+<!-- 15 -->
+<h2 id="emails">15. The emails you receive</h2>
+<p>All from your Gmail to your Gmail only.</p>
+<div class="wrap"><table>
+<tr><th>Email</th><th>When</th><th>What's inside</th></tr>
+<tr><td>💰 Daily report</td><td>Every day 23:00 (±1–2 min)</td><td>Today's entries · how spending adds up · budgets · 🔁 recurring bills · dues · warnings · 🧭 stocks (data-date banner, what you bought/sold, market mood, my stocks with grades and actions, ⚡ short-term ideas, 🔄 turnarounds, 🌱 long-term ideas, how to use them, review, terms) · Dashboard PDF</td></tr>
+<tr><td>🔔 Stock alert</td><td>After the 15:00 scan and the 18:00 price update, only if needed</td><td>Stop-loss hit, target hit, or a big daily move</td></tr>
+<tr><td>📆 Weekly outlook</td><td>Saturday 10:00</td><td>The week ahead for your stocks and ideas</td></tr>
+<tr><td>📊 Monthly review</td><td>1st of the month 09:00</td><td>Where last month's money went + coach tips</td></tr>
+</table></div>
+<div class="box"><b class="t">Friday, Saturday and holidays</b>The EGX is closed, so the stocks part uses the last trading day's data and says so in a yellow banner: "EGX is closed today (weekend) — based on market data of Thu …". On a green banner, the data is from today.</div>
+
+<!-- 16 -->
+<h2 id="menus">16. Menus reference</h2>
+<p>Menus appear at the top of the sheet on a computer (a few seconds after it opens). On the phone, use the Sheets app to view; run menu items from a computer or the phone's browser in "desktop site" mode.</p>
+<div class="grid">
+<div class="card"><h4>Finance</h4><ul><li>Set up / repair</li><li>Update form lists</li><li>Show my form link</li><li>Check &amp; fix form link</li><li>Open my app (link)</li></ul></div>
+<div class="card"><h4>Finance tools</h4><ul><li>Send today's summary email now</li><li>Update form lists + quick links</li><li>Refresh calendar reminders</li><li>Rebuild Phase 2 + 3 tabs</li><li>Update monthly review + coach</li><li>Email me the monthly review now</li><li>Back up now (Google Drive)</li><li>Update my plan now</li><li>Self-tests</li></ul></div>
+<div class="card"><h4>Investments</h4><ul><li>Update prices now</li><li>Recalculate portfolio</li><li>Test price connection</li><li>Update live prices now (trading hours)</li><li>Run market analysis now</li><li>Send me the weekly outlook now</li><li>Update the Market list now</li><li>Scan all stocks now (technical analyst)</li><li>Self-tests (incl. Run the technical analyst self-test)</li></ul></div>
+</div>
+
+<!-- 17 -->
+<h2 id="change">17. Changing things yourself</h2>
+<div class="wrap"><table>
+<tr><th>I want to…</th><th>Do this</th></tr>
+<tr><td>Add a new spending option with a limit (e.g. Gym 800/month)</td><td><span class="k">Budgets</span> tab → empty yellow cell in column A: type <b>Gym</b>, choose <b>Monthly</b>, limit <b>800</b>. It's added to the form automatically.</td></tr>
+<tr><td>Add an option without a limit</td><td><span class="k">Lists</span> tab → column A (categories), B (income sources) or C (payment methods). Then <b>Finance → Update form lists</b>.</td></tr>
+<tr><td>Add a usual item (e.g. "Uber to work" under Transport)</td><td><span class="k">Lists</span> tab → columns D–G: item, its category, usual amount, usual payment. Then <b>Finance tools → Update form lists + quick links</b> — a ⚡ quick link appears in column H.</td></tr>
+<tr><td>Put a limit on one usual item</td><td>On Budgets, pick it from the dropdown (e.g. "Eating out › Company restaurant") and set a limit.</td></tr>
+<tr><td>Change a limit</td><td>Type the new number in the yellow limit cell.</td></tr>
+<tr><td>Add a recurring bill</td><td><span class="k">My plan</span> → Subscriptions &amp; recurring bills (see <a href="#plan">section 12</a>).</td></tr>
+<tr><td>Follow a new stock</td><td><span class="k">Stocks</span> tab → empty row: code + names. Or set Include? = Yes on the <span class="k">Market</span> tab.</td></tr>
+<tr><td>Set my own stop-loss / target</td><td><span class="k">Stocks</span> tab → yellow Stop-loss / Target columns.</td></tr>
+<tr><td>Change quick-win risk</td><td><span class="k">Analysis</span> tab → yellow "Risk per QUICK-WIN trade".</td></tr>
+<tr><td>Add a market holiday</td><td><span class="k">Stocks</span> tab → Market holidays column.</td></tr>
+</table></div>
+
+<!-- 18 -->
+<h2 id="check">18. Did it work? Troubleshooting</h2>
+<h3>Daily checks (10 seconds)</h3>
+<ul>
+<li>✉️ The <b>23:00 email</b> arrived → everything ran today.</li>
+<li>📊 <span class="k">Budgets</span> tab, cell C3 shows <b>"Email sent ✓"</b> and the "Last daily check" time.</li>
+<li>📈 <span class="k">Portfolio</span> tab shows <b>"Calculated …"</b> with today's date (on trading days, after 18:00).</li>
+<li>💾 <span class="k">Coach</span> tab / Dashboard shows the last backup time.</li>
+</ul>
+<details><summary>No email at 23:00</summary><ol><li>Check Gmail's Spam and "All mail".</li><li>Wait 5 minutes (Google can be a few minutes late).</li><li><b>Finance tools → Send today's summary email now</b>. If it fails, the error appears on screen.</li><li>Still nothing: in Apps Script run <b>setupPhase3</b> once to reinstall the schedule.</li></ol></details>
+<details><summary>Prices didn't update</summary><ol><li>Weekend or holiday? Normal — no new prices.</li><li>Trading day before about 18:00? Normal — the day's <b>closing</b> prices are published in the evening (tries at 18:00, 20:00, 22:00). Until then you see the last close, or a <b>live price</b> if Phase 9 is installed (run <b>setupPhase9</b> once). Yahoo has <b>no same-day prices</b> for Egyptian stocks, so live prices come only from EODHD.</li><li>Pressing <b>Update prices now</b> again right after "not published yet" costs nothing: the app waits 45 minutes before asking again.</li><li><b>Investments → Test price connection</b>. It tells you if EODHD or Yahoo answered.</li><li>EODHD free calls are 20/day; the rest rotates or uses the Yahoo backup.</li><li>If the EODHD key expired, put a new one in Apps Script → Project Settings → Script properties → <span class="k">EODHD_API_KEY</span>.</li></ol></details>
+<details><summary>A new option doesn't appear in the form</summary><ol><li><b>Finance → Update form lists</b>.</li><li>Reload the form on your phone.</li></ol></details>
+<details><summary>A balance looks wrong</summary><ol><li>Check the <span class="k">Entries</span> tab for a typo or a duplicate.</li><li>Check you logged a <b>Transfer</b> (not Expense/Income) when moving your own money.</li><li>Check the opening balances on the <span class="k">Accounts</span> tab.</li></ol></details>
+<details><summary>A stock trade shows a warning</summary><ol><li>Amount must be Thndr's total (buy: including fees; sell: after fees).</li><li>Shares, price and amount must all be above 0.</li></ol></details>
+<details><summary>Some answers went to a "Form Responses" tab and are not counted</summary><ol><li>Only the <span class="k">Entries</span> tab is counted. A "Form Responses" tab means a second copy of the form exists.</li><li><b>Finance → Check &amp; fix form link</b> → read the list → <b>Yes</b>. It copies those answers into Entries (no duplicates), closes the extra form and updates your links.</li><li>Replace your phone Home-screen shortcut with the link it shows (also in "Start here").</li><li>If it says "Rebuild", run <b>Finance tools → Rebuild Phase 2 + 3 tabs</b> once.</li></ol></details>
+<details><summary>The My Money app shows an error or won't save</summary><ol><li>Tap <b>↻ Update</b> at the top.</li><li>"cannot open the form" or a sheet access error: share the Finance sheet <b>and</b> the form with that account as Editor (<a href="#app">section 2b</a>).</li><li>"The form question … is missing" (e.g. "Number of shares"): the app now puts the question back in the form by itself and saves. If the message still appears, run <b>Finance → Set up / repair</b> in the sheet once, then try again.</li><li>"…is not in your lists": add it in the app (Add → "＋ Add a new category or usual item"). The app updates the form by itself. If it still appears, run <b>Finance → Check &amp; fix form link</b> once.</li>
+<li>An entry is in <span class="k">Entries</span> but not in the app: wait a few seconds or tap <b>↻ Update</b>. If it went to a "Form Responses" tab instead, run <b>Finance → Check &amp; fix form link</b>.</li><li>You changed the code but see the old screen: Deploy → Manage deployments → ✏️ → <b>New version</b>.</li><li>If a save timed out, check <span class="k">Entries</span> before saving again, so you don't add it twice.</li></ol></details>
+<details><summary>Menus are missing</summary><ol><li>Reload the sheet and wait 10 seconds.</li><li>Still missing: run <b>setupFinance</b> (Finance → Set up / repair) or the relevant setupPhase from Apps Script.</li></ol></details>
+
+<!-- 19 -->
+<h2 id="terms">19. Glossary — terms in plain English</h2>
+<div class="wrap"><table>
+<tr><th>Term</th><th>Meaning</th><th class="ar">بالعربي</th></tr>
+<tr><td>Net worth</td><td>Everything you have minus everything you owe</td><td class="ar">صافي الثروة</td></tr>
+<tr><td>Transfer</td><td>Moving your own money between accounts — not income, not spending</td><td class="ar">تحويل</td></tr>
+<tr><td>Liability</td><td>Money you owe (card, Valu, loans)</td><td class="ar">التزام</td></tr>
+<tr><td>Statement / due date</td><td>The card's monthly bill date / the last day to pay it</td><td class="ar">كشف الحساب / تاريخ الاستحقاق</td></tr>
+<tr><td>Emergency fund</td><td>Money set aside (e.g. 3 months of spending) for surprises</td><td class="ar">صندوق الطوارئ</td></tr>
+<tr><td>50/30/20</td><td>Needs ≈ 50%, wants ≈ 30%, savings ≈ 20% of income</td><td class="ar">قاعدة 50/30/20</td></tr>
+<tr><td>Unrealized / realized P&amp;L</td><td>Profit/loss on shares you still hold / on shares you sold</td><td class="ar">ربح غير محقق / محقق</td></tr>
+<tr><td>EGX30 / EGX70</td><td>Indexes of the 30 biggest / next 70 Egyptian stocks</td><td class="ar">مؤشرات البورصة</td></tr>
+<tr><td>EGX33 Shariah</td><td>Index of Shariah-compliant Egyptian stocks</td><td class="ar">مؤشر الشريعة</td></tr>
+<tr><td>Trend</td><td>The general direction of the price over weeks or months</td><td class="ar">الاتجاه</td></tr>
+<tr><td>Moving average (SMA 50/200)</td><td>Average closing price of the last 50/200 days; price above it = healthy trend</td><td class="ar">المتوسط المتحرك</td></tr>
+<tr><td>RSI</td><td>0–100 speed-of-move gauge; above 70 = maybe overheated, below 30 = maybe oversold</td><td class="ar">مؤشر القوة النسبية</td></tr>
+<tr><td>Support / resistance</td><td>Price floors where buyers stepped in / ceilings where sellers did</td><td class="ar">الدعم / المقاومة</td></tr>
+<tr><td>Volume</td><td>How many shares traded; high volume = conviction behind the move</td><td class="ar">حجم التداول</td></tr>
+<tr><td>ATR</td><td>A stock's normal daily move; stops are kept at least 1 ATR away</td><td class="ar">متوسط المدى الحقيقي</td></tr>
+<tr><td>Stop-loss</td><td>The price where you sell to keep a loss small</td><td class="ar">حد إيقاف الخسارة</td></tr>
+<tr><td>Target</td><td>The price where you plan to take profit</td><td class="ar">السعر المستهدف</td></tr>
+<tr><td>Risk/reward</td><td>Possible gain ÷ possible loss; 2 or more is the minimum here</td><td class="ar">نسبة العائد إلى المخاطرة</td></tr>
+<tr><td>Position size</td><td>How many shares to buy so a stop-loss costs only your chosen %</td><td class="ar">حجم المركز</td></tr>
+<tr><td>Confidence</td><td>How many signals agree — Low / Medium / High. Never a guarantee</td><td class="ar">درجة الثقة</td></tr>
+<tr><td>T+2</td><td>Sale money arrives 2 trading days later</td><td class="ar">التسوية بعد يومين</td></tr>
+<tr><td>Purification</td><td>Giving away the small non-permissible share of a dividend</td><td class="ar">التطهير</td></tr>
+<tr><td>Money-market fund (Shariah)</td><td>Low-risk fund for money you need within ~1 year; withdraw in about a day</td><td class="ar">صندوق نقدي متوافق مع الشريعة</td></tr>
+<tr><td>Grade (A–F)</td><td>The technical analyst's mark for a stock: A strong, F weak; one for short term, one for long term</td><td class="ar">الدرجة الفنية</td></tr>
+<tr><td>EMA20</td><td>A 20-day average that reacts faster to new prices; price above it = short-term strength</td><td class="ar">المتوسط الأسي</td></tr>
+<tr><td>MACD</td><td>Difference between a fast and a slow average; crossing above its signal line = momentum turning up</td><td class="ar">مؤشر الماكد</td></tr>
+<tr><td>Stochastic</td><td>Where today's close sits in the last 14 days' range; turning up from low = buyers returning</td><td class="ar">المؤشر العشوائي</td></tr>
+<tr><td>ADX</td><td>How strong a trend is (not its direction); above 20–25 = a real trend</td><td class="ar">مؤشر قوة الاتجاه</td></tr>
+<tr><td>OBV / CMF</td><td>Volume-based gauges of whether money is flowing in (buying) or out (selling)</td><td class="ar">تدفق الأموال</td></tr>
+<tr><td>Bollinger squeeze</td><td>Bands around the price get very narrow when it is calm; a big move often follows</td><td class="ar">انضغاط بولينجر</td></tr>
+<tr><td>Breakout / pullback / bounce</td><td>Price breaks above a ceiling / dips back to its average in an uptrend / rises from a floor</td><td class="ar">اختراق / ارتداد للمتوسط / ارتداد من الدعم</td></tr>
+<tr><td>Turnaround</td><td>Early signs that a falling stock is starting to turn up; riskier, so half size</td><td class="ar">انعكاس الاتجاه</td></tr>
+<tr><td>Trailing stop</td><td>A stop-loss you move up as the price rises, so you keep most of the gain</td><td class="ar">وقف الخسارة المتحرك</td></tr>
+<tr><td>Market mood (breadth)</td><td>The share of stocks above their 50-day average, plus EGX30's direction</td><td class="ar">مزاج السوق</td></tr>
+<tr><td>Liquidity</td><td>How much money trades in a stock each day; low liquidity = hard to sell at a fair price</td><td class="ar">السيولة</td></tr>
+<tr><td>Past signals (backtest)</td><td>How the same setup did on the same stock in the last year; a hint, not a promise</td><td class="ar">الأداء التاريخي للإشارة</td></tr>
+</table></div>
+
+<!-- 20 -->
+<h2 id="safety">20. Privacy, backups &amp; the honest disclaimer</h2>
+<ul>
+<li><b>Private:</b> the sheet, form and emails live only in your personal Google account. Nothing touches your work (Microsoft) environment.</li>
+<li><b>Keep the form link private:</b> anyone who has the fill-in link (or a ⚡ quick link) can add an entry, but they can't see your sheet. If a strange row ever appears in <span class="k">Entries</span>, delete it and ask me to make a new form link.</li>
+<li><b>No passwords stored:</b> the app never asks for your Thndr or bank passwords. The EODHD key is stored in Script properties, not in the sheet.</li>
+<li><b>Backups:</b> every night ~23:00, Google Drive folder <b>"My Finance backups"</b> gets a values copy, an Excel (.xlsx) file and CSV files of Entries and Stocks. The last 30 nights are kept. Manual: <b>Finance tools → Back up now</b>.</li>
+<li><b>Restore:</b> open a backup copy from that folder; it has every entry as of that night.</li>
+<li><b>Don't share</b> the sheet, the form-editor link or the fill-in link.</li>
+</ul>
+<div class="box stop"><b class="t">Disclaimer</b>The stock analysis, quick wins, ideas and plan are educational analysis built from past data and simple rules. They are <b>not</b> guaranteed or licensed financial advice, and prices can move against any signal. You make the final decision. Never invest money you need for the credit card, Valu, bills or your emergency fund.
+<p class="ar">هذا تحليل تعليمي يساعدك على اتخاذ القرار، وليس نصيحة مالية مضمونة أو مرخّصة. القرار النهائي لك، ولا تستثمر أبدًا أموالًا تحتاجها للالتزامات.</p></div>
+
+<footer>My Finance App — user guide · Google Form + Sheets + Apps Script · Cairo time · Diagrams use sample layouts, not your real numbers.</footer>
+</main>
+</body>
+</html>
