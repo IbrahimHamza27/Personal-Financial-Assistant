@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #f4f6f8; --card: #ffffff; --text: #1d2330; --muted: #667085; --line: #e3e7ee;
+    --blue: #1a73e8; --green: #188038; --yellow: #b07b00; --orange: #d26900; --red: #c5221f;
+    --chip: #eef3fd; --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111418; --card: #1c2128; --text: #e8eaed; --muted: #9aa4b2; --line: #2d343e;
+      --blue: #8ab4f8; --green: #81c995; --yellow: #fdd663; --orange: #fcad70; --red: #f28b82; --chip: #233044; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 18px; margin: 0; }
+  header button { border: 0; background: none; color: var(--blue); font-size: 14px; padding: 6px; }
+  main { max-width: 560px; margin: 0 auto; padding: 12px 12px 96px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin: 0 0 12px; }
+  .card h2 { font-size: 15px; margin: 0 0 10px; display: flex; justify-content: space-between; gap: 8px; }
+  .hero .label { color: var(--muted); font-size: 13px; }
+  .hero .big { font-size: 32px; font-weight: 700; letter-spacing: -0.5px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+  .row:first-of-type { border-top: 0; }
+  .num { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+  .neg { color: var(--red); }
+  .pos { color: var(--green); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tile { background: var(--chip); border-radius: 10px; padding: 10px; }
+  .tile .v { font-size: 18px; font-weight: 700; }
+  .bar { height: 10px; border-radius: 6px; background: var(--line); overflow: hidden; margin: 6px 0 4px; }
+  .bar i { display: block; height: 100%; border-radius: 6px; }
+  .ok i { background: var(--green); } .mid i { background: var(--yellow); } .high i { background: var(--orange); } .over i { background: var(--red); }
+  .info i { background: var(--blue); }
+  .warn { padding: 8px 10px; border-radius: 10px; background: var(--chip); margin: 6px 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+  .chip { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 20px; padding: 8px 12px; font-size: 14px; }
+  .chip.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+  @media (prefers-color-scheme: dark) { .chip.on { color: #111418; } }
+  label.f { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  input, select { width: 100%; font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px; }
+  input.amount { font-size: 30px; font-weight: 700; text-align: center; padding: 12px; }
+  .check { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0; }
+  .check input { width: 22px; height: 22px; flex: none; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 12px; padding: 14px; font: inherit; font-weight: 700;
+    background: var(--blue); color: #fff; margin-top: 14px; }
+  @media (prefers-color-scheme: dark) { .btn { color: #111418; } }
+  .btn.light { background: var(--chip); color: var(--blue); }
+  .btn.danger { background: none; color: var(--red); border: 1px solid var(--line); }
+  .btn:disabled { opacity: .6; }
+  .move { display: flex; gap: 6px; }
+  .mini { border: 1px solid var(--line); background: var(--chip); color: var(--blue); border-radius: 8px; width: 40px; height: 34px; font-size: 18px; }
+  .mini:disabled { opacity: .35; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  details summary { color: var(--blue); cursor: pointer; padding: 6px 0; }
+  .result { border-left: 4px solid var(--green); }
+  nav.tabs { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: var(--card); border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
+  nav.tabs button { flex: 1; border: 0; background: none; color: var(--muted); font: inherit; font-size: 11px; padding: 8px 0 10px; }
+  nav.tabs button b { display: block; font-size: 20px; line-height: 1.2; }
+  nav.tabs button.on { color: var(--blue); font-weight: 700; }
+  #toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); max-width: 92%; background: #202124; color: #fff;
+    padding: 10px 14px; border-radius: 10px; font-size: 14px; display: none; z-index: 9; }
+  a { color: var(--blue); }
+  .tap { cursor: pointer; }
+  .tap:active { background: var(--bg); }
+  .total { font-size: 22px; font-weight: 700; margin: 6px 0 2px; }
+  .grade { display: inline-block; min-width: 26px; text-align: center; border-radius: 6px; padding: 1px 6px; font-weight: 700; font-size: 13px; color: #1d2330; }
+  .gA { background: #b7e1cd; } .gB { background: #d9ead3; } .gC { background: #fff2cc; } .gD { background: #f4cccc; } .gF { background: #ea9999; } .gX { background: var(--line); color: var(--text); }
+  .chart { width: 100%; height: auto; display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; }
+  .ck { padding: 3px 0; font-size: 14px; }
+  .vgood { border-left: 4px solid var(--green); }
+  .vbad { border-left: 4px solid var(--red); }
+</style>
+</head>
+<body>
+<header><h1>💰 My Money</h1><div style="display:flex;align-items:center;gap:6px"><span id="stamp" class="muted"></span><button id="refresh" type="button" title="Re-read the newest numbers from the sheet">↻ Update</button></div></header>
+<main id="view"><div class="card">Loading your numbers…</div></main>
+<nav class="tabs" id="tabs"></nav>
+<div id="toast" role="status"></div>
+<script>
+(function () {
+  var TABS = [
+    { id: 'home', icon: '🏠', label: 'Home' },
+    { id: 'add', icon: '➕', label: 'Add' },
+    { id: 'limits', icon: '🎯', label: 'Limits' },
+    { id: 'stocks', icon: '📈', label: 'Stocks' },
+    { id: 'plan', icon: '🧭', label: 'Plan' }
+  ];
+  var state = { data: null, tab: 'home', view: '', busy: false, result: null, form: null, newOpt: { kind: 'category' }, newLimit: {},
+    layout: null, arranging: false, stocks: null, stocksBusy: false, stocksAt: 0, stocksDirty: false, need: '', wplan: null,
+    priceBusy: false, entries: null, entriesBusy: false, entriesMonth: '', pendingEdit: 0, edit: null,
+    plan: null, planBusy: false, ask: { price: '', how: '', months: '', kind: 'Want' }, askRes: null, loading: false, loadedAt: 0,
+    scanBusy: false, scanFilter: 'short', detailCode: '', detail: null, detailBusy: false,
+    findQ: '', findBusy: false, findRes: null, check: null, checkBusy: false, checkExtra: '', fixes: {}, eodhd: {} };
+  var STALE_MS = 3000, AUTO_MS = 30000;
+  var TRADE = 'Stock trade', OTHER_CODE = '__other__';
+
+  // ---------- helpers ----------
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      var v = attrs[k];
+      if (v === undefined || v === null || v === false) return;
+      if (k === 'text') el.textContent = v;
+      else if (k.indexOf('on') === 0) el.addEventListener(k.slice(2), v);
+      else if (k === 'value') el.value = v;
+      else if (k === 'checked') el.checked = !!v;
+      else el.setAttribute(k, v === true ? '' : v);
+    });
+    for (var i = 2; i < arguments.length; i++) add(el, arguments[i]);
+    return el;
+  }
+  function add(el, child) {
+    if (child === null || child === undefined || child === false) return;
+    if (Array.isArray(child)) { child.forEach(function (c) { add(el, c); }); return; }
+    el.appendChild(typeof child === 'object' ? child : document.createTextNode(String(child)));
+  }
+  function fmt(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
+  function egp(n) { return fmt(n) + ' EGP'; }
+  function pct(f) { return Math.round((Number(f) || 0) * 100) + '%'; }
+  function card(title) {
+    var c = h('section', { class: 'card' });
+    if (title) c.appendChild(h('h2', {}, h('span', { text: title })));
+    for (var i = 1; i < arguments.length; i++) add(c, arguments[i]);
+    return c;
+  }
+  function row(label, value, cls) {
+    return h('div', { class: 'row' }, h('span', { text: label }), h('span', { class: 'num ' + (cls || ''), text: value }));
+  }
+  function level(f) { return f >= 1 ? 'over' : f >= 0.8 ? 'high' : f >= 0.5 ? 'mid' : 'ok'; }
+  function bar(f, cls, label) {
+    var w = Math.max(0, Math.min(1, Number(f) || 0)) * 100;
+    return h('div', { class: 'bar ' + (cls || level(f)), role: 'img', 'aria-label': label || pct(f) + ' used' }, h('i', { style: 'width:' + w + '%' }));
+  }
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.style.display = 'block';
+    clearTimeout(toast.timer); toast.timer = setTimeout(function () { t.style.display = 'none'; }, 4500);
+  }
+  function call(fn, arg) {
+    return new Promise(function (resolve, reject) {
+      google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](arg);
+    });
+  }
+  function errText(e) { return (e && e.message) || String(e); }
+  function limitFor(name, period) {
+    return (state.data.limits || []).filter(function (l) { return l.name === name && l.period === period; })[0];
+  }
+  function main(cat) { var sep = state.data.lists.itemSep; return cat.indexOf(sep) === -1 ? cat : cat.split(sep)[0]; }
+
+  // ---------- going back (the phone's Back button) ----------
+  // Every screen change is added to the browser history, so Back returns to the previous screen instead of leaving the app.
+  var hist = (window.google && google.script && google.script.history) || null;
+  function navState() { return { tab: state.tab, view: state.view || '', month: state.entriesMonth || '', code: state.detailCode || '' }; }
+  function go(tab, view) {
+    state.tab = tab; state.view = view || ''; state.arranging = state.view === 'arrange';
+    render(); window.scrollTo(0, 0);
+    if (hist) hist.push(navState(), {}, tab + (state.view ? '-' + state.view : ''));
+  }
+  function goBack(tab, view) {
+    var before = state.tab + '/' + state.view;
+    if (hist) {
+      try { window.history.back(); } catch (e) { /* fall through to the timer below */ }
+      setTimeout(function () {
+        if (state.tab + '/' + state.view === before) { state.tab = tab; state.view = view || ''; state.arranging = state.view === 'arrange'; hist.replace(navState(), {}, tab); render(); }
+      }, 600);
+    } else { state.tab = tab; state.view = view || ''; state.arranging = state.view === 'arrange'; render(); }
+  }
+  if (hist) {
+    hist.setChangeHandler(function (e) {
+      var s = (e && e.state) || {}, ids = TABS.map(function (t) { return t.id; });
+      state.tab = ids.indexOf(s.tab) !== -1 ? s.tab : 'home';
+      state.view = s.view || '';
+      if (s.month) state.entriesMonth = s.month;
+      if (s.code) state.detailCode = s.code;
+      if (state.view === 'edit' && !state.edit) state.view = 'entries';
+      state.arranging = state.view === 'arrange';
+      if (state.data) { render(); window.scrollTo(0, 0); }
+    });
+    hist.replace(navState(), {}, 'home');
+  }
+
+  // ---------- loading ----------
+  function load(silent) {
+    if (!silent) render();
+    state.loading = true;
+    return call('webAppData').then(function (d) {
+      var changed = state.data && d.rows !== state.data.rows;
+      state.loading = false; state.data = d; state.loadedAt = Date.now(); if (!state.form) resetForm();
+      // A new or deleted row (from the app, the Google Form or the sheet): stocks, plan and the entries list re-read too.
+      if (changed) { state.stocksDirty = true; state.plan = null; if (state.view !== 'edit') state.entries = null; }
+      render();
+    })
+      .catch(function (e) {
+        state.loading = false;
+        if (silent && state.data) { toast('Could not update: ' + errText(e)); return; }
+        var view = document.getElementById('view');
+        view.textContent = '';
+        view.appendChild(card('Could not load your numbers',
+          h('p', { text: errText(e) }),
+          h('p', { class: 'muted', text: 'If this is a new Google account: the owner must share the Finance sheet AND the form with it (Editor), then reopen this link.' }),
+          h('button', { class: 'btn', type: 'button', text: 'Try again', onclick: function () { load(); } })));
+      });
+  }
+  function resetForm(keep) {
+    var d = state.data, k = keep || {};
+    state.form = {
+      type: k.type || 'Expense', amount: '', category: '', paidWith: k.paidWith || (d.lists.payWith[0] || ''),
+      mustHave: false, source: '', into: k.into || (d.lists.accountsHave[0] || ''), from: '', to: '', lender: '',
+      date: d.today, note: '', side: 'Buy', stock: '', otherCode: '', shares: '', price: '', fees: ''
+    };
+    Object.keys(k.prefill || {}).forEach(function (key) { state.form[key] = k.prefill[key]; });
+  }
+
+  // ---------- screens ----------
+  function render() {
+    var tabs = document.getElementById('tabs');
+    tabs.textContent = '';
+    TABS.forEach(function (t) {
+      tabs.appendChild(h('button', { type: 'button', class: t.id === state.tab ? 'on' : '', 'aria-current': t.id === state.tab ? 'page' : null,
+        onclick: function () { go(t.id); if (t.id === 'home' || t.id === 'limits') refreshIfStale(STALE_MS); } }, h('b', { text: t.icon }), t.label));
+    });
+    var view = document.getElementById('view');
+    if (!state.data) return;
+    document.getElementById('stamp').textContent = state.loading ? 'Updating…' : state.data.updated ? 'Updated ' + state.data.updated : '';
+    view.textContent = '';
+    var screens = { home: home, add: addScreen, limits: limits, stocks: stocksScreen, plan: planScreen };
+    var screen = state.tab === 'home' && state.view === 'entries' ? entriesScreen : state.tab === 'home' && state.view === 'edit' ? editScreen :
+      state.tab === 'stocks' && state.view === 'scanner' ? scannerScreen : state.tab === 'stocks' && state.view === 'detail' ? detailScreen :
+      state.tab === 'stocks' && state.view === 'check' ? checkScreen : screens[state.tab];
+    add(view, screen());
+  }
+
+  // Quietly re-reads the sheet so entries made in the Google Form or the sheet show up without pressing anything.
+  // Never while you are typing or arranging, so nothing you typed is lost.
+  function typing() {
+    var a = document.activeElement, tag = a && a.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return true;
+    var f = state.form;
+    if (state.view === 'edit') return true;
+    return state.tab === 'add' && !!f && !!(String(f.amount).trim() || String(f.note).trim() || String(f.shares).trim());
+  }
+  function refreshIfStale(ms) {
+    if (!state.data || state.loading || state.busy || state.arranging || typing()) return;
+    if (Date.now() - state.loadedAt < ms) return;
+    load(true);
+  }
+  // After a slow save: keep re-reading every 3 seconds (up to about 1 minute) until the new row is in Entries.
+  function waitForRow(row, tries) {
+    if (!row || tries >= 20) return;
+    setTimeout(function () {
+      if (state.loading) return waitForRow(row, tries + 1);
+      load(true).then(function () {
+        if (state.data && state.data.rows >= row) {
+          if (state.result) state.result = state.result.filter(function (l) { return l.charAt(0) !== '⏳'; }).concat('✓ It is in the sheet now — Home and Limits show the new totals.');
+          render(); toast('Numbers updated ✓');
+        }
+        else waitForRow(row, tries + 1);
+      });
+    }, 3000);
+  }
+  // Coming back to the app (e.g. from the Google Form) updates at once; while it is open it checks every 30 seconds.
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') refreshIfStale(STALE_MS); });
+  window.addEventListener('focus', function () { refreshIfStale(STALE_MS); });
+  setInterval(function () { if (document.visibilityState === 'visible') refreshIfStale(AUTO_MS); }, 10000);
+
+  var CARD_NAMES = { networth: 'Net worth', warnings: 'Warnings', spending: 'Spending', accounts: 'My accounts',
+    categories: 'Where my money went', recent: 'Latest entries', card: 'Credit card', valu: 'Valu' };
+
+  function homeCards() {
+    var d = state.data, cards = {};
+    cards.networth = card(null, h('div', { class: 'hero' },
+      h('div', { class: 'label' }, 'Net worth'),
+      h('div', { class: 'big num ' + (d.netWorth < 0 ? 'neg' : ''), style: 'text-align:left', text: egp(d.netWorth) }),
+      h('div', { class: 'muted', text: (d.netWorthWithStocks ? 'Including stocks. ' : '') + 'Cash + bank ready to spend: ' + egp(d.cashBank) })));
+
+    cards.warnings = card('Warnings', d.warnings.length ? d.warnings.map(function (w) { return h('div', { class: 'warn', text: w }); })
+      : h('div', { class: 'muted', text: '✓ No warnings right now.' }));
+
+    var week = limitFor('All spending', 'Weekly'), month = limitFor('All spending', 'Monthly');
+    var spendBits = [];
+    [[week, 'This week'], [month, 'This month']].forEach(function (p) {
+      if (!p[0] || p[0].used === null) return;
+      var l = p[0];
+      spendBits.push(h('div', { style: 'margin-bottom:8px' },
+        h('div', { class: 'row' }, h('b', { text: p[1] }), h('span', { class: 'num', text: fmt(l.spent) + ' / ' + fmt(l.limit) + ' · ' + pct(l.used) })),
+        bar(l.used),
+        h('div', { class: 'muted', text: l.left >= 0 ? 'Left: ' + egp(l.left) + (l.perDay !== null ? ' · about ' + egp(l.perDay) + ' a day' : '')
+          : 'Over the limit by ' + egp(-l.left) })));
+    });
+    spendBits.push(h('div', { class: 'grid' },
+      tile('Spent this week', d.spend.week), tile('Spent this month', d.spend.month),
+      tile('Last month', d.spend.lastMonth), tile('Income this month', d.spend.incomeMonth)));
+    var net = d.spend.incomeMonth - d.spend.month;
+    spendBits.push(h('div', { class: 'muted', style: 'margin-top:8px', text: 'Income minus spending this month: ' + (net < 0 ? '−' : '') + egp(Math.abs(net)) +
+      '. Transfers and loans are never counted as spending or income.' }));
+    cards.spending = card('Spending', spendBits);
+
+    cards.accounts = card('My accounts', d.accounts.map(function (a) {
+      return row(a.name + (a.kind === 'owe' ? ' (I owe)' : ''), (a.kind === 'owe' && a.balance > 0 ? '−' : '') + egp(a.balance), a.kind === 'owe' && a.balance > 0 ? 'neg' : '');
+    }), d.thndr ? h('div', { class: 'muted', style: 'margin-top:6px', text: 'Thndr: stocks ' + egp(d.thndr.stocks) + ' + cash ' + egp(d.thndr.cash) + ' = ' + egp(d.thndr.total) }) : null);
+
+    if (d.card) {
+      cards.card = card('Credit card',
+        row('Owed now', egp(d.card.owed)), row('Available to spend', egp(d.card.available)),
+        h('div', { class: 'muted', text: 'Usage ' + pct(d.card.usage) + ' of ' + egp(d.card.limit) + ' (aim to stay under 30%)' }),
+        bar(d.card.usage, d.card.usage > 0.3 ? 'high' : 'ok'),
+        row('Payment due ' + (d.card.due || ''), egp(d.card.stillToPay), d.card.stillToPay > 0 ? 'neg' : ''),
+        h('div', { class: 'muted', text: d.card.status }));
+    }
+    if (d.valu) {
+      cards.valu = card('Valu',
+        h('div', { text: d.valu.paidCount + ' of ' + d.valu.count + ' installments paid' }),
+        bar(d.valu.count ? d.valu.paidCount / d.valu.count : 0, 'info', d.valu.paidCount + ' of ' + d.valu.count + ' paid'),
+        row('Paid so far', egp(d.valu.paid) + ' of ' + egp(d.valu.total)),
+        d.valu.nextDue ? row('Next: ' + d.valu.nextDue + ' (' + d.valu.nextStatus + ')', egp(d.valu.nextAmount)) : null);
+    }
+    if (d.byCategory.length) {
+      var top = d.byCategory[0].amount || 1;
+      cards.categories = card('Where my money went (this month)', d.byCategory.slice(0, 8).map(function (c) {
+        return h('div', {}, h('div', { class: 'row' }, h('span', { text: c.name }), h('span', { class: 'num', text: egp(c.amount) })), bar(c.amount / top, 'info', egp(c.amount)));
+      }));
+    }
+    cards.recent = card('Latest entries', d.recent.length ? d.recent.map(function (r) {
+      return h('div', { class: 'row tap', role: 'button', tabindex: '0', title: 'Tap to change or delete',
+        onclick: function () { openEntries(r.month, r.row); } },
+        h('span', {}, h('b', { text: r.type }), ' ', h('span', { class: 'muted', text: r.date + ' · ' + r.detail })),
+        h('span', { class: 'num ' + (r.type === 'Expense' ? 'neg' : r.type === 'Income' ? 'pos' : ''), text: fmt(r.amount) + ' ✏️' }));
+    }) : h('div', { class: 'muted', text: 'Nothing logged yet.' }),
+      h('p', { class: 'muted', style: 'margin:6px 0 0', text: 'Newest date first. Tap an entry to change or delete it.' }),
+      h('button', { class: 'btn light', type: 'button', text: '📋 See all entries', onclick: function () { openEntries('', 0); } }));
+    return cards;
+  }
+
+  function home() {
+    var d = state.data, cards = homeCards(), out = [];
+    var order = (state.layout || d.layout).filter(function (id) { return cards[id]; });
+    if (state.arranging) {
+      out.push(card('Arrange my Home', h('p', { class: 'muted', text: 'Tap ↑ or ↓ to move a card. Your order is saved for your Google account, on every device.' }),
+        order.map(function (id, i) {
+          return h('div', { class: 'row', style: 'align-items:center' }, h('b', { text: CARD_NAMES[id] }),
+            h('span', { class: 'move' },
+              h('button', { type: 'button', class: 'mini', 'aria-label': 'Move ' + CARD_NAMES[id] + ' up', disabled: i === 0, text: '↑',
+                onclick: function () { moveCard(order, i, -1); } }),
+              h('button', { type: 'button', class: 'mini', 'aria-label': 'Move ' + CARD_NAMES[id] + ' down', disabled: i === order.length - 1, text: '↓',
+                onclick: function () { moveCard(order, i, 1); } })));
+        }),
+        h('div', { class: 'two' },
+          h('button', { class: 'btn', type: 'button', text: 'Done', onclick: function () { goBack('home', ''); } }),
+          h('button', { class: 'btn light', type: 'button', text: 'Reset order', onclick: function () { saveLayout(null); } }))));
+      return out;
+    }
+    order.forEach(function (id) { out.push(cards[id]); });
+    out.push(h('button', { class: 'btn light', type: 'button', text: '⇅ Arrange my Home', onclick: function () { go('home', 'arrange'); } }));
+    out.push(h('p', { class: 'muted', style: 'text-align:center' }, h('a', { href: d.sheetUrl, target: '_blank', text: 'Open the full Google Sheet' })));
+    return out;
+  }
+
+  function moveCard(order, i, step) {
+    var next = order.slice(), hidden = (state.layout || state.data.layout).filter(function (id) { return order.indexOf(id) === -1; });
+    var moved = next.splice(i, 1)[0];
+    next.splice(i + step, 0, moved);
+    saveLayout(next.concat(hidden));
+  }
+
+  function saveLayout(order) {
+    var fallback = ['networth', 'warnings', 'spending', 'accounts', 'categories', 'recent', 'card', 'valu'];
+    state.layout = order || fallback;
+    render();
+    call('webAppSaveLayout', order || []).then(function (saved) { state.layout = saved; state.data.layout = saved; })
+      .catch(function (e) { toast('Could not save the order: ' + errText(e)); });
+  }
+  function tile(label, v) { return h('div', { class: 'tile' }, h('div', { class: 'muted', text: label }), h('div', { class: 'v num', style: 'text-align:left', text: egp(v) })); }
+
+  function chips(options, selected, pick, labelFn) {
+    return h('div', { class: 'chips' }, options.map(function (o) {
+      return h('button', { type: 'button', class: 'chip' + (o === selected ? ' on' : ''), 'aria-pressed': o === selected ? 'true' : 'false',
+        text: labelFn ? labelFn(o) : o, onclick: function () { pick(o); render(); } });
+    }));
+  }
+  // stay = true: remember the choice without redrawing the screen (keeps an open "Change" panel open).
+  function select(options, value, change, placeholder, labelFn, stay) {
+    var s = h('select', { onchange: function (e) { change(e.target.value); if (!stay) render(); } },
+      h('option', { value: '', text: placeholder || 'Choose…' }),
+      options.map(function (o) { return h('option', { value: o, text: labelFn ? labelFn(o) : o }); }));
+    s.value = value || '';
+    return s;
+  }
+
+  function addScreen() {
+    var d = state.data, L = d.lists, f = state.form, out = [];
+    if (state.result) out.push(card('✓ Saved', state.result.map(function (t) { return h('div', { text: t }); })));
+    out[out.length - 1] && out[out.length - 1].classList.add('result');
+    var body = entryFields(f, L, d);
+    body.push(h('button', { class: 'btn', type: 'button', disabled: state.busy, text: state.busy ? 'Saving… (a few seconds)' : 'Save', onclick: save }));
+    out.push(card('Add money in or out', body));
+    out.push(newOptionCard());
+    return out;
+  }
+
+  // The fields of one entry (used by Add and by "Change this entry").
+  function entryFields(f, L, d) {
+    var body = [];
+    var trade = f.type === TRADE;
+    if (!trade) {
+      body.push(h('label', { class: 'f', text: 'Amount (EGP)' }));
+      body.push(h('input', { class: 'amount', inputmode: 'decimal', placeholder: '0', value: f.amount, autocomplete: 'off',
+        oninput: function (e) { f.amount = e.target.value; } }));
+    }
+    body.push(h('label', { class: 'f', text: 'Type' }));
+    var types = ['Expense', 'Income', 'Transfer', 'Loan received'].concat(L.hasStockTrade ? [TRADE] : []);
+    body.push(chips(types, f.type, function (v) { f.type = v; },
+      function (v) { return { Expense: '💸 Expense', Income: '💵 Income', Transfer: '🔁 Transfer', 'Loan received': '🤝 Loan', 'Stock trade': '📈 Stock' }[v]; }));
+
+    if (f.type === 'Expense') {
+      if (L.usual.length) {
+        body.push(h('label', { class: 'f', text: 'Usual items (tap to fill)' }));
+        body.push(chips(L.usual.map(function (u) { return u.category + L.itemSep + u.name; }), f.category, function (v) {
+          var u = L.usual.filter(function (x) { return x.category + L.itemSep + x.name === v; })[0];
+          f.category = v;
+          if (u.amount && !String(f.amount).trim()) f.amount = String(u.amount);
+          if (u.payWith && L.payWith.indexOf(u.payWith) !== -1) f.paidWith = u.payWith;
+        }, function (v) { return '⚡ ' + v.split(L.itemSep)[1]; }));
+      }
+      body.push(h('label', { class: 'f', text: 'Category' }));
+      body.push(select(L.categories, f.category, function (v) { f.category = v; }, 'Choose a category…',
+        function (c) { return c.indexOf(L.itemSep) === -1 ? c : '   ⚡ ' + c.split(L.itemSep)[1] + ' (' + c.split(L.itemSep)[0] + ')'; }));
+      body.push(h('label', { class: 'f', text: 'Paid with' }));
+      body.push(chips(L.payWith, f.paidWith, function (v) { f.paidWith = v; }));
+      if (L.hasMustHave) {
+        body.push(h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: f.mustHave, onchange: function (e) { f.mustHave = e.target.checked; } }),
+          h('span', {}, 'Must-have / urgent', h('br'), h('span', { class: 'muted', text: 'Still spending, but it does not use up your weekly or monthly limits.' }))));
+      }
+    } else if (f.type === 'Income') {
+      body.push(h('label', { class: 'f', text: 'Source' }));
+      body.push(select(L.sources, f.source, function (v) { f.source = v; }, 'Choose a source…'));
+      body.push(h('label', { class: 'f', text: 'Received into' }));
+      body.push(chips(L.accountsHave, f.into, function (v) { f.into = v; }));
+    } else if (f.type === 'Transfer') {
+      body.push(h('p', { class: 'muted', text: 'Moving your own money, e.g. Thndr → Bank, Bank → Cash, or paying the credit card / Valu. Not spending.' }));
+      body.push(h('div', { class: 'two' },
+        h('div', {}, h('label', { class: 'f', text: 'From' }), select(L.accountsAll, f.from, function (v) { f.from = v; })),
+        h('div', {}, h('label', { class: 'f', text: 'To' }), select(L.accountsAll, f.to, function (v) { f.to = v; }))));
+    } else if (trade) {
+      tradeFields(body, f, L);
+    } else {
+      body.push(h('p', { class: 'muted', text: 'Borrowed money is a debt, not income. It is added to "Loans I owe".' }));
+      body.push(h('label', { class: 'f', text: 'Received into' }));
+      body.push(chips(L.accountsHave, f.into, function (v) { f.into = v; }));
+      body.push(h('label', { class: 'f', text: 'Who lent you the money' }));
+      body.push(h('input', { value: f.lender, maxlength: '60', oninput: function (e) { f.lender = e.target.value; } }));
+    }
+    body.push(h('div', { class: 'two' },
+      h('div', {}, h('label', { class: 'f', text: 'Date' }), h('input', { type: 'date', value: f.date, max: d.today, onchange: function (e) { f.date = e.target.value; } })),
+      h('div', {}, h('label', { class: 'f', text: 'Note (optional)' }), h('input', { value: f.note, maxlength: '200', oninput: function (e) { f.note = e.target.value; } }))));
+    return body;
+  }
+
+  function stockInfo(code) {
+    var L = state.data.lists, s = L.stocks.filter(function (x) { return x.code === code; })[0] || null;
+    var held = s ? s.held : 0;
+    if (state.stocks && state.stocks.holdings) {
+      var x = state.stocks.holdings.filter(function (y) { return y.code === code; })[0];
+      held = x ? x.shares : held;
+      if (x && s) return { price: x.price || s.price, held: held, name: s.name };
+    }
+    return s ? { price: s.price, held: held, name: s.name } : null;
+  }
+  function piasters(text) { var t = String(text || '').replace(/,/g, '').trim(); return /^\d+(\.\d+)?$/.test(t) ? Math.round(Number(t) * 100) : null; }
+  // Total in piasters (whole numbers): shares × price, plus fees for a buy, minus fees for a sell. null if not complete.
+  function tradeTotal(f) {
+    if (!/^\d+$/.test(String(f.shares || '').trim())) return null;
+    var price = String(f.price || '').replace(/,/g, '').trim();
+    if (!/^\d+(\.\d{1,4})?$/.test(price)) return null;
+    var gross = Math.round(Number(f.shares) * Number(price) * 100), fees = String(f.fees || '').trim() ? piasters(f.fees) : 0;
+    if (fees === null || gross <= 0) return null;
+    return { gross: gross, fees: fees, total: f.side === 'Sell' ? gross - fees : gross + fees };
+  }
+
+  function tradeFields(body, f, L) {
+    body.push(h('p', { class: 'muted', text: 'Buying or selling shares in Thndr. Not spending or income: a buy moves Thndr cash into shares, a sell moves shares back into Thndr cash.' }));
+    body.push(h('label', { class: 'f', text: 'Buy or sell' }));
+    body.push(chips(['Buy', 'Sell'], f.side, function (v) { f.side = v; }));
+    body.push(h('label', { class: 'f', text: 'Stock' }));
+    var codes = L.stocks.map(function (x) { return x.code; }).concat([OTHER_CODE]);
+    body.push(select(codes, f.stock, function (v) {
+      f.stock = v;
+      var info = stockInfo(v);
+      if (info && info.price && (!String(f.price).trim() || f.autoPrice)) { f.price = String(info.price); f.autoPrice = true; }
+    }, 'Choose a stock…', function (c) {
+      if (c === OTHER_CODE) return 'Other (type the code)';
+      var st = L.stocks.filter(function (x) { return x.code === c; })[0];
+      return st && st.name ? c + ' — ' + st.name : c;
+    }));
+    if (f.stock === OTHER_CODE) {
+      body.push(h('input', { placeholder: 'Stock code, e.g. EFID', maxlength: '10', autocapitalize: 'characters', value: f.otherCode,
+        oninput: function (e) { f.otherCode = e.target.value.toUpperCase(); } }));
+    }
+    var info = f.stock && f.stock !== OTHER_CODE ? stockInfo(f.stock) : null;
+    if (info) {
+      body.push(h('div', { class: 'muted', text: 'You hold ' + fmt(info.held) + ' shares' + (info.price ? ' · last known price ' + price(info.price) : '') +
+        (f.side === 'Sell' && info.held > 0 ? ' — you can sell up to ' + fmt(info.held) + '.' : '.') }));
+    }
+    var totalBox = h('div', {});
+    function showTotal() {
+      var t = tradeTotal(f);
+      totalBox.textContent = '';
+      if (!t) { add(totalBox, h('div', { class: 'muted', text: 'Type the number of shares and the price per share — the total is worked out for you.' })); return; }
+      add(totalBox, [h('div', { class: 'muted', text: f.side === 'Sell' ? 'You receive in Thndr cash' : 'You pay from Thndr cash' }),
+        h('div', { class: 'total num', style: 'text-align:left', text: egp2(t.total / 100) }),
+        h('div', { class: 'muted', text: fmt2(t.gross / 100) + (t.fees ? (f.side === 'Sell' ? ' − ' : ' + ') + fmt2(t.fees / 100) + ' fees' : ' (no fees typed)') })]);
+      if (t.total <= 0) add(totalBox, h('div', { class: 'warn', text: 'The fees cannot be as big as the sale.' }));
+    }
+    body.push(h('div', { class: 'two' },
+      h('div', {}, h('label', { class: 'f', text: 'Number of shares' }), h('input', { inputmode: 'numeric', value: f.shares,
+        oninput: function (e) { f.shares = e.target.value.trim(); showTotal(); } })),
+      h('div', {}, h('label', { class: 'f', text: 'Price per share' }), h('input', { inputmode: 'decimal', value: f.price,
+        oninput: function (e) { f.price = e.target.value.trim(); f.autoPrice = false; showTotal(); } }))));
+    body.push(h('label', { class: 'f', text: 'Fees Thndr charged (EGP, optional)' }));
+    body.push(h('input', { inputmode: 'decimal', placeholder: 'e.g. 4.50 — leave empty if you don\'t know', value: f.fees,
+      oninput: function (e) { f.fees = e.target.value.trim(); showTotal(); } }));
+    showTotal();
+    body.push(totalBox);
+  }
+  function fmt2(n) { return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function egp2(n) { return fmt2(n) + ' EGP'; }
+
+  // The entry as the server expects it. Returns null (after a message) if something is missing.
+  function buildEntry(f) {
+    var entry = { type: f.type, date: f.date, note: f.note };
+    if (f.type === TRADE) {
+      var t = tradeTotal(f);
+      if (!t) { toast('Type the number of shares (whole number) and the price per share'); return null; }
+      if (t.total <= 0) { toast('The fees cannot be as big as the sale'); return null; }
+      var code = f.stock === OTHER_CODE ? f.otherCode : f.stock;
+      if (!code) { toast('Choose the stock'); return null; }
+      Object.assign(entry, { side: f.side, stock: code, shares: f.shares, price: f.price, fees: f.fees, amount: (t.total / 100).toFixed(2) });
+      return entry;
+    }
+    var amount = String(f.amount).replace(/,/g, '').trim();
+    if (!/^\d+(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0) { toast('Enter an amount like 150 or 75.50'); return null; }
+    entry.amount = amount;
+    if (f.type === 'Expense') { entry.category = f.category; entry.paidWith = f.paidWith; entry.mustHave = f.mustHave; }
+    else if (f.type === 'Income') { entry.source = f.source; entry.into = f.into; }
+    else if (f.type === 'Transfer') { entry.from = f.from; entry.to = f.to; }
+    else { entry.into = f.into; entry.lender = f.lender; }
+    return entry;
+  }
+
+  function save() {
+    var f = state.form, entry = buildEntry(f);
+    if (!entry) return;
+    state.busy = true; state.result = null; render();
+    call('webAppSave', entry).then(function (res) {
+      var amount = res.amount || Number(entry.amount);
+      state.busy = false; state.data = res.data; state.loadedAt = Date.now(); state.plan = null; state.entries = null;
+      if (res.stocks) { state.stocks = res.stocks; state.stocksAt = Date.now(); state.stocksDirty = false; } else state.stocksDirty = true;
+      var lines = ['✓ ' + (f.type === TRADE ? egp2(amount) : egp(amount)) + ' — ' + (f.type === 'Expense' ? f.category : f.type) + ' (' + (f.date === state.data.today ? 'today' : f.date) + ')'];
+      if (f.type === TRADE) {
+        lines.push(f.side === 'Sell' ? 'Shares of ' + entry.stock + ' went down by ' + f.shares + '; Thndr cash went up by ' + egp2(amount) + '.'
+          : 'Shares of ' + entry.stock + ' went up by ' + f.shares + '; Thndr cash went down by ' + egp2(amount) + '.');
+        lines.push('Not counted as spending or income.');
+        if (f.side === 'Sell') lines.push('Next: when the money is in Thndr (2 working days), log a Transfer: Thndr → Bank or Cash.');
+      } else if (f.type === 'Expense' && !f.mustHave) {
+        [['All spending', 'Weekly', 'Left this week'], ['All spending', 'Monthly', 'Left this month'],
+          [main(f.category), 'Weekly', main(f.category) + ' left this week'], [main(f.category), 'Monthly', main(f.category) + ' left this month']]
+          .forEach(function (p) {
+            var l = limitFor(p[0], p[1]);
+            if (l && l.left !== null) lines.push(p[2] + ': ' + (l.left >= 0 ? egp(l.left) : 'over by ' + egp(-l.left)) + ' (' + pct(l.used) + ' used)');
+          });
+      } else if (f.mustHave) lines.push('Must-have: your limits are not used up.');
+      if (res.pending) {
+        lines.push('⏳ Google is still adding it to the sheet — the numbers update by themselves as soon as it arrives.');
+        waitForRow(res.waitFor, 0);
+      }
+      state.result = lines;
+      resetForm({ type: f.type, paidWith: f.paidWith, into: f.into });
+      render(); window.scrollTo(0, 0); toast(res.pending ? 'Saved ✓ — numbers update in a few seconds' : 'Saved ✓');
+    }).catch(function (e) { state.busy = false; render(); toast(errText(e)); });
+  }
+
+  function newOptionCard() {
+    var L = state.data.lists, o = state.newOpt, body = [];
+    body.push(chips(['category', 'item'], o.kind, function (v) { o.kind = v; },
+      function (v) { return v === 'category' ? 'New category' : 'New usual item'; }));
+    body.push(h('p', { class: 'muted', text: o.kind === 'category' ? 'e.g. "Gym". You can give it a limit on the Limits screen.'
+      : 'Something you buy often, e.g. "Company restaurant" under Eating out. It appears as a ⚡ quick button and counts under its category.' }));
+    body.push(h('label', { class: 'f', text: 'Name' }));
+    body.push(h('input', { value: o.name || '', maxlength: '60', oninput: function (e) { o.name = e.target.value; } }));
+    if (o.kind === 'item') {
+      body.push(h('label', { class: 'f', text: 'Belongs to category' }));
+      body.push(select(L.mainCategories, o.category, function (v) { o.category = v; }, null, null, true));
+      body.push(h('div', { class: 'two' },
+        h('div', {}, h('label', { class: 'f', text: 'Usual amount (optional)' }), h('input', { inputmode: 'decimal', value: o.amount || '', oninput: function (e) { o.amount = e.target.value; } })),
+        h('div', {}, h('label', { class: 'f', text: 'Usual payment (optional)' }), select(L.payWith, o.payWith, function (v) { o.payWith = v; }, '—', null, true))));
+    }
+    body.push(h('button', { class: 'btn light', type: 'button', disabled: state.busy, text: state.busy ? 'Adding…' : 'Add', onclick: function () {
+      state.busy = true; render();
+      call('webAppAddOption', { kind: o.kind, name: o.name, category: o.category, amount: o.amount, payWith: o.payWith }).then(function (res) {
+        state.busy = false; state.data = res.data; state.newOpt = { kind: o.kind }; render(); toast('Added ✓ It is in your form too.');
+      }).catch(function (e) { state.busy = false; render(); toast(errText(e)); });
+    } }));
+    return h('details', { class: 'card', open: !!state.newOptOpen, ontoggle: function (e) { state.newOptOpen = e.target.open; } },
+      h('summary', { text: '＋ Add a new category or usual item' }), body);
+  }
+
+  function limits() {
+    var d = state.data, out = [];
+    out.push(card('My limits', h('p', { class: 'muted', text: 'Every normal expense counts in "All spending" for the week AND the month. ' +
+      'Must-have / urgent expenses do not use up limits. Recurring bills count in monthly limits only. Weeks run Sunday → Saturday.' }),
+      d.limits.length ? d.limits.map(limitRow) : h('div', { class: 'muted', text: 'No limits yet. Add one below.' }),
+      row('Must-have this week (not in limits)', egp(d.mustHave.week)), row('Must-have this month (not in limits)', egp(d.mustHave.month))));
+
+    var n = state.newLimit, options = d.lists.limitOptions.concat(['✏️ Type a new name…']);
+    out.push(card('Add a limit',
+      h('label', { class: 'f', text: 'What' }),
+      select(options, n.pick, function (v) { n.pick = v; }),
+      n.pick === '✏️ Type a new name…' ? h('input', { placeholder: 'e.g. Gym', maxlength: '60', value: n.name || '', oninput: function (e) { n.name = e.target.value; } }) : null,
+      h('div', { class: 'two' },
+        h('div', {}, h('label', { class: 'f', text: 'Period' }), select(['Weekly', 'Monthly'], n.period || 'Monthly', function (v) { n.period = v; }, null, null, true)),
+        h('div', {}, h('label', { class: 'f', text: 'Limit (EGP)' }), h('input', { inputmode: 'decimal', value: n.limit || '', oninput: function (e) { n.limit = e.target.value; } }))),
+      h('button', { class: 'btn', type: 'button', disabled: state.busy, text: state.busy ? 'Saving…' : 'Save limit', onclick: function () {
+        var name = n.pick === '✏️ Type a new name…' ? n.name : n.pick;
+        saveLimit({ name: name, period: n.period || 'Monthly', limit: n.limit }, function () { state.newLimit = {}; });
+      } })));
+
+    if (d.dues) {
+      out.push(card('Money for dues (next 30 days)',
+        row('Cash + bank now', egp(d.dues.cashBank)), row('Credit card to pay', egp(d.dues.card)), row('Next Valu installment', egp(d.dues.valu)),
+        row('Left after dues', (d.dues.left < 0 ? '−' : '') + egp(Math.abs(d.dues.left)), d.dues.left < 0 ? 'neg' : 'pos'),
+        d.dues.left < 0 ? h('div', { class: 'warn', text: '🔴 Not enough. Move money from Thndr early (selling shares takes 2 working days).' }) : null));
+    }
+    return out;
+  }
+
+  function limitRow(l) {
+    var edit = { limit: String(l.limit), period: l.period };
+    return h('div', { style: 'padding:8px 0;border-top:1px solid var(--line)' },
+      h('div', { class: 'row', style: 'border:0;padding:0' }, h('b', { text: (l.level || '⚪') + ' ' + l.name }), h('span', { class: 'muted', text: l.period })),
+      l.used !== null ? [bar(l.used),
+        h('div', { class: 'row', style: 'border:0;padding:0' }, h('span', { class: 'num', text: fmt(l.spent) + ' of ' + fmt(l.limit) + ' · ' + pct(l.used) }),
+          h('span', { class: 'num ' + (l.left < 0 ? 'neg' : ''), text: l.left >= 0 ? 'Left ' + egp(l.left) : 'Over ' + egp(-l.left) })),
+        l.perDay !== null && l.left > 0 ? h('div', { class: 'muted', text: 'OK to spend about ' + egp(l.perDay) + ' a day · ' + l.daysLeft + ' day(s) left' }) : null]
+        : h('div', { class: 'muted', text: 'No limit amount set.' }),
+      h('details', {}, h('summary', { text: 'Change' }),
+        h('div', { class: 'two' },
+          h('div', {}, h('label', { class: 'f', text: 'Limit (EGP)' }), h('input', { inputmode: 'decimal', value: edit.limit, oninput: function (e) { edit.limit = e.target.value; } })),
+          h('div', {}, h('label', { class: 'f', text: 'Period' }), select(['Weekly', 'Monthly'], edit.period, function (v) { edit.period = v; }, null, null, true))),
+        h('div', { class: 'two' },
+          h('button', { class: 'btn', type: 'button', text: 'Save', onclick: function () { saveLimit({ row: l.row, name: l.name, period: edit.period, limit: edit.limit }); } }),
+          h('button', { class: 'btn danger', type: 'button', text: 'Remove', onclick: function () {
+            if (confirm('Remove the limit "' + l.name + '"? Your entries stay; only the limit is removed.')) saveLimit({ row: l.row, remove: true });
+          } }))));
+  }
+
+  function saveLimit(change, done) {
+    state.busy = true; render();
+    call('webAppSaveLimit', change).then(function (res) {
+      state.busy = false; state.data = res.data; if (done) done(); render(); toast(change.remove ? 'Limit removed' : 'Limit saved ✓');
+    }).catch(function (e) { state.busy = false; render(); toast(errText(e)); });
+  }
+
+  // ---------- Plan & coach ----------
+  function loadPlan() {
+    state.planBusy = true;
+    return call('webAppPlan').then(function (p) { state.plan = p; state.planBusy = false; if (state.tab === 'plan') render(); })
+      .catch(function (e) { state.planBusy = false; state.plan = { error: errText(e) }; if (state.tab === 'plan') render(); });
+  }
+  function sheetLink() {
+    return h('a', { class: 'btn light', style: 'text-align:center;text-decoration:none', href: state.data.sheetUrl, target: '_blank', text: 'Open the Google Sheet' });
+  }
+  function tipLevel(l) { return l === '🔴' ? 'over' : l === '🟠' ? 'high' : l === '🟡' ? 'mid' : 'ok'; }
+
+  function planScreen() {
+    var p = state.plan;
+    if (!p) { if (!state.planBusy) loadPlan(); return card(null, h('div', { class: 'muted', text: 'Loading your plan…' })); }
+    if (p.error) return card('Could not load your plan', h('p', { text: p.error }),
+      h('button', { class: 'btn', type: 'button', text: 'Try again', onclick: function () { state.plan = null; render(); } }));
+    var out = [];
+    if (p.problem) out.push(card(null, h('div', { class: 'warn', text: '⚠️ ' + p.problem })));
+    if (!p.ready && !p.coach) {
+      out.push(card('Plan & coach', h('p', { text: 'The My plan (Phase 8) and Coach (Phase 6) tabs are not set up yet.' }), sheetLink()));
+      return out;
+    }
+    if (p.coach) {
+      var c = p.coach;
+      out.push(card('🧑‍🏫 How this month is going',
+        h('p', { style: 'margin:0 0 6px', text: c.thisMonth }),
+        c.lastMonth ? h('p', { class: 'muted', style: 'margin:0', text: 'Last month — ' + c.lastMonth }) : null,
+        c.unusual.length ? h('div', { style: 'margin-top:8px' }, h('b', { text: 'Unusual in ' + c.reviewMonth + ':' }),
+          c.unusual.map(function (x) {
+            return row(x.name + (x.isNew ? ' (new)' : ''), egp(x.amount) + (x.avg ? ' vs avg ' + egp(x.avg) : ''), 'neg');
+          })) : null));
+    }
+    if (p.tips.length) {
+      out.push(card('💡 Coach tips',
+        p.tips.slice(0, 8).map(function (t) { return h('div', { class: 'warn', style: 'border-left:4px solid var(--' + ({ over: 'red', high: 'orange', mid: 'yellow', ok: 'green' })[tipLevel(t.level)] + ')', text: t.text }); }),
+        p.tips.length > 8 ? h('details', {}, h('summary', { text: 'Show ' + (p.tips.length - 8) + ' more' }),
+          p.tips.slice(8).map(function (t) { return h('div', { class: 'warn', text: t.text }); })) : null));
+    }
+    if (p.ready) {
+      out.push(card('💡 Where the next pound should go',
+        h('div', { class: 'grid' }, statTile('Free money now', egp(p.free)), statTile('You save a month', egp(p.monthly))),
+        p.next.length ? p.next.map(function (s, i) { return h('div', { class: 'warn', text: (i + 1) + '. ' + s.text }); })
+          : h('p', { class: 'muted', text: 'No free money right now — dues, planned items and this month\'s budget need it all. That\'s fine.' }),
+        p.estimated ? h('p', { class: 'muted', text: 'Based on ' + p.months + ' month(s) of entries — an estimate until you have more history.' }) : null));
+
+      var ef = p.ef, efF = ef.target > 0 ? ef.have / ef.target : 0;
+      out.push(card('🛟 Emergency fund',
+        ef.target > 0 ? [row('Saved', egp(ef.have) + ' of ' + egp(ef.target)), bar(efF, efF >= 1 ? 'ok' : 'info', pct(efF) + ' of the target'),
+          h('div', { class: 'muted', text: ef.months + ' of ' + ef.goalMonths + ' months of needs covered' + (efF >= 1 ? ' ✓' : '') })]
+          : h('p', { class: 'muted', text: 'Log a full month of spending so the app can size it.' })));
+
+      out.push(card('🎯 Goals',
+        p.goals.length ? p.goals.map(function (g) {
+          var f = g.from > 0 ? g.saved / g.from : 0;
+          return h('div', { style: 'padding:8px 0;border-top:1px solid var(--line)' },
+            h('div', { class: 'row', style: 'border:0;padding:0' }, h('b', { text: g.name }), h('span', { class: 'num', text: egp(g.saved) + ' / ' + egp(g.from) })),
+            bar(f, g.done ? 'ok' : 'info', pct(f) + ' saved'),
+            h('div', { class: 'muted', text: (g.done ? 'Reached ✓' : g.onTrack ? 'On track ✓' : g.by ? 'Behind plan' : 'No date yet') +
+              (g.by ? ' · by ' + g.by : '') + (g.needed !== null && !g.done ? ' · needs ' + egp(g.needed) + ' a month' : '') }));
+        }) : h('p', { class: 'muted', text: 'No goals yet. Add one on the My plan tab in the sheet.' }),
+        p.goalLine ? h('p', { class: 'muted', style: 'margin-bottom:0', text: p.goalLine }) : null));
+
+      out.push(card('⚖️ Long-term mix',
+        p.mix.map(function (x) {
+          return h('div', {}, row(x.name, pct(x.share) + ' (target ' + pct(x.target) + ')' + (x.off ? (x.under ? ' ⬆️' : ' ⬇️') : ''), x.off ? 'neg' : ''),
+            bar(x.share, x.off ? 'high' : 'info', pct(x.share) + ' of long-term money'));
+        }),
+        h('p', { class: 'muted', style: 'margin-bottom:0', text: '⬆️ = below target, add here first. ⬇️ = above target, add elsewhere.' })));
+
+      out.push(card('🔁 Subscriptions & bills',
+        p.subs.list.length ? [row('Per month', egp(p.subs.perMonth))].concat(p.subs.list.map(function (s) {
+          return row(s.name + (s.keep && s.keep !== 'Keep' ? ' (' + s.keep + ')' : ''), egp(s.amount) + ' · ' + s.every + (s.next ? ' · next ' + s.next : ''));
+        })) : h('p', { class: 'muted', text: 'None added yet. Add them on the My plan tab.' })));
+
+      out.push(card('📈 Inflation & the next 12 months', h('p', { style: 'margin-top:0', text: p.infl }), h('p', { style: 'margin-bottom:0', text: p.proj })));
+      out.push(affordCard(p));
+    }
+    out.push(card(null, h('p', { class: 'muted', style: 'margin-top:0', text: 'Goals, subscriptions and settings are edited in the sheet (My plan tab). Ideas are educational, not licensed advice.' }),
+      h('button', { class: 'btn light', type: 'button', text: '↻ Recalculate my plan', onclick: function () { state.plan = null; state.askRes = null; render(); } }),
+      sheetLink()));
+    return out;
+  }
+
+  function affordCard(p) {
+    var a = state.ask, r = state.askRes;
+    if (!a.how) a.how = p.payHow[0];
+    var inst = a.how === p.payHow[p.payHow.length - 1];
+    return card('🛒 Can I afford it?',
+      h('label', { class: 'f', text: 'Price (EGP)' }),
+      h('input', { inputmode: 'decimal', placeholder: 'e.g. 3500', value: a.price, oninput: function (e) { a.price = e.target.value; } }),
+      h('label', { class: 'f', text: 'How would you pay?' }),
+      chips(p.payHow, a.how, function (v) { a.how = v; state.askRes = null; }),
+      inst ? [h('label', { class: 'f', text: 'Number of monthly installments' }),
+        h('input', { inputmode: 'numeric', placeholder: 'e.g. 12', value: a.months, oninput: function (e) { a.months = e.target.value; } })] : null,
+      h('label', { class: 'f', text: 'Is it a need or a want?' }),
+      chips(p.kinds, a.kind, function (v) { a.kind = v; state.askRes = null; }),
+      h('button', { class: 'btn', type: 'button', disabled: state.busy, text: state.busy ? 'Checking…' : 'Check', onclick: checkAfford }),
+      r ? h('div', { class: 'warn result', style: 'margin-top:10px' }, r.lines.map(function (t) { return h('div', { style: 'margin:4px 0', text: t }); })) : null);
+  }
+
+  function checkAfford() {
+    var a = state.ask, price = String(a.price).replace(/,/g, '').trim();
+    if (!/^\d+(\.\d{1,2})?$/.test(price) || Number(price) <= 0) { toast('Type the price, e.g. 3500'); return; }
+    state.busy = true; render();
+    call('webAppAfford', { price: price, how: a.how, months: a.months, kind: a.kind })
+      .then(function (r) { state.busy = false; state.askRes = r; render(); })
+      .catch(function (e) { state.busy = false; render(); toast(errText(e)); });
+  }
+
+  // ---------- Stocks ----------
+  function signedPct(f) { return f === null || f === undefined ? '—' : (f > 0 ? '+' : f < 0 ? '−' : '') + Math.abs(f * 100).toFixed(1) + '%'; }
+  function signedEgp(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + egp(Math.abs(n)); }
+  function tone(n) { return n > 0 ? 'pos' : n < 0 ? 'neg' : ''; }
+  function price(n) { return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+  function loadStocks() {
+    state.stocksBusy = true; state.stocksDirty = false;
+    return call('webAppStocks').then(function (st) { state.stocks = st; state.stocksAt = Date.now(); state.stocksBusy = false; if (state.tab === 'stocks') render(); })
+      .catch(function (e) {
+        state.stocksBusy = false;
+        if (state.stocks && !state.stocks.error) { toast('Could not update stocks: ' + errText(e)); return; }
+        state.stocks = { error: errText(e) }; if (state.tab === 'stocks') render();
+      });
+  }
+
+  function updatePrices() {
+    state.priceBusy = true; render();
+    toast('Getting the newest prices… this can take up to 4 minutes. Keep the app open.');
+    call('webAppUpdatePrices').then(function (st) {
+      state.priceBusy = false; state.stocks = st; state.stocksAt = Date.now(); state.plan = null; state.wplan = null;
+      render(); toast(st.updateMessage || 'Prices updated ✓'); load(true);
+    }).catch(function (e) { state.priceBusy = false; render(); toast('Could not update prices: ' + errText(e)); });
+  }
+
+  function goTrade(prefill) {
+    var known = state.data.lists.stocks.some(function (x) { return x.code === prefill.stock; });
+    if (prefill.stock && !known) { prefill.otherCode = prefill.stock; prefill.stock = OTHER_CODE; }
+    if (prefill.price) prefill.autoPrice = true;
+    resetForm({ type: TRADE, prefill: prefill });
+    state.result = null; go('add');
+  }
+  function goTransfer(amount) {
+    var thndr = state.data.lists.accountsAll.filter(function (a) { return /thndr/i.test(a); })[0] || '';
+    resetForm({ type: 'Transfer', prefill: { from: thndr, amount: amount ? String(amount) : '' } });
+    state.result = null; go('add');
+  }
+
+  function priceCard(st) {
+    var p = st.prices, lv = st.live, body = [];
+    if (lv) {
+      body.push(h('div', { text: lv.last ? '🕒 Prices updated ' + (lv.lastToday ? 'today at ' : '') + lv.last + (lv.source ? ' (' + lv.source + ', about 15 minutes delayed)' : '')
+        : '🕒 No live price update yet today.' }));
+      body.push(h('div', { class: 'muted', text: 'Next automatic update: ' + lv.next + ' · Market ' + lv.market }));
+      body.push(h('div', { class: 'muted', text: 'EODHD calls used today: ' + lv.used + ' of ' + lv.limit + ' (they reset at 2 am Cairo time)' }));
+      if (!lv.installed) body.push(h('div', { class: 'warn', text: '⚠️ Automatic live updates are not switched on yet: in Apps Script run setupPhase9 once.' }));
+    }
+    if (p && st.holdings.length) {
+      body.push(p.stale.length
+        ? h('div', { class: 'warn', text: '⚠️ Old prices for ' + p.stale.join(', ') + (p.oldestText ? ' (oldest: ' + p.oldestText + ')' : '') +
+          '. The latest trading day is ' + p.latestText + '. Values, advice and the cash plan use these old prices until they update.' })
+        : h('div', { class: 'muted', text: '✓ Prices are up to date for the latest trading day (' + p.latestText + '). The market is closed Friday and Saturday.' }));
+    }
+    body.push(h('button', { class: 'btn light', type: 'button', disabled: state.priceBusy || state.busy,
+      text: state.priceBusy ? 'Getting prices… (up to 4 minutes)' : '🔄 Update prices now', onclick: updatePrices }));
+    body.push(h('button', { class: 'btn light', type: 'button', text: '✔️ Check my prices (compare with the official close)',
+      onclick: function () { state.check = null; go('stocks', 'check'); } }));
+    body.push(h('div', { class: 'muted', style: 'margin-top:6px', text: lv
+      ? 'Trading days (Sun–Thu): live prices every 30 minutes from 10:30 to 14:00 and at 14:45, closing prices at about 6 pm. Weekends: catch-up at 11 am and 5 pm. ' +
+        'Advice and indicators always use closing prices.'
+      : 'Prices are closing prices (end of the trading day), loaded by themselves every trading day at about 6 pm. For a live price during the day, look in Thndr.' }));
+    return card('Prices', body);
+  }
+
+  function stocksScreen() {
+    var st = state.stocks;
+    if (!st) { if (!state.stocksBusy) loadStocks(); return card(null, h('div', { class: 'muted', text: 'Loading your stocks…' })); }
+    if (st.error) return card('Could not load your stocks', h('p', { text: st.error }),
+      h('button', { class: 'btn', type: 'button', text: 'Try again', onclick: function () { state.stocks = null; render(); } }));
+    if (!st.ready) return card('Stocks', h('p', { text: 'The Portfolio tab is not set up yet (Phase 4).' }));
+    // Trades logged anywhere (app, Google Form, sheet) show up: re-read quietly when rows changed or after a minute.
+    if (!state.stocksBusy && !state.priceBusy && (state.stocksDirty || Date.now() - state.stocksAt > 60000)) loadStocks();
+    var m = st.summary, out = [];
+
+    out.push(card(null, h('div', { class: 'hero' },
+      h('div', { class: 'label' }, 'Total in Thndr'),
+      h('div', { class: 'big num', style: 'text-align:left', text: egp(m.total) }),
+      h('div', { class: 'muted', text: 'Shares ' + egp(m.value) + ' + Thndr cash ' + egp(m.cash) })),
+      h('div', { class: 'grid', style: 'margin-top:10px' },
+        statTile('Profit/loss not sold yet', signedEgp(m.unrealized) + (m.unrealizedPct !== null ? ' · ' + signedPct(m.unrealizedPct) : ''), tone(m.unrealized)),
+        statTile('Profit/loss from sales', signedEgp(m.realized), tone(m.realized)),
+        statTile('Last trading day', signedEgp(m.today) + (m.todayPct !== null ? ' · ' + signedPct(m.todayPct) : ''), tone(m.today)),
+        statTile('Since start: me vs EGX30', signedPct(m.retMine) + ' vs ' + signedPct(m.retIndex),
+          m.retMine !== null && m.retIndex !== null ? tone(m.retMine - m.retIndex) : '')),
+      h('div', { class: 'muted', style: 'margin-top:8px', text: 'Money you could invest now: ' + egp(m.invest) + ' (after dues, planned items and the rest of this month\'s limit).' }),
+      h('div', { class: 'muted', text: [state.stocksBusy ? 'Re-reading…' : '', st.status, st.calcTime].filter(Boolean).join(' · ') })));
+
+    out.push(findCard(st));
+    out.push(priceCard(st));
+    if (st.problems) out.push(h('div', { class: 'card warn', text: st.problems }));
+    out.push(withdrawCard(st));
+
+    out.push(card('My stocks', st.holdings.length ? st.holdings.map(holdingBlock)
+      : h('div', { class: 'muted', text: 'No shares yet. Log a buy with the button below.' }),
+      h('button', { class: 'btn light', type: 'button', text: '📈 Log a buy or sell', onclick: function () { goTrade({}); } })));
+
+    var a = st.analysis;
+    if (st.scan && st.scan.rows.length) out.push(analystCard(st));
+    if (a) {
+      out.push(card('Market & alerts',
+        a.market ? h('p', { style: 'margin:0 0 8px', text: a.market }) : null,
+        a.alerts ? h('div', { class: 'warn', text: a.alerts }) : null,
+        a.tip ? h('div', { class: 'muted', text: a.tip }) : null));
+      if (!(st.scan && st.scan.rows.length)) out.push(card('Ideas: ⚡ quick wins and 🌱 longer-term',
+        a.ideas.length ? a.ideas.map(function (i) {
+          return h('div', { style: 'padding:8px 0;border-top:1px solid var(--line)' }, h('div', { text: i.text }),
+            i.stop || i.target ? h('div', { class: 'muted', text: 'Stop-loss ' + (i.stop ? price(i.stop) : '—') + ' · Target ' + (i.target ? price(i.target) : '—') }) : null);
+        }) : h('div', { class: 'muted', text: 'No ideas right now.' }),
+        h('p', { class: 'muted', text: 'The full reasoning for every idea (signals, why, plan, size, money) is in your daily email and on the Analysis tab.' }),
+        h('p', { class: 'muted', text: a.status + (st.prices && st.prices.stale.length ? ' — based on the last prices loaded; tap "Update prices now" for newer ones.' : '') })));
+      out.push(h('p', { class: 'muted', text: '⚠️ ' + a.disclaimer }));
+    }
+    out.push(h('button', { class: 'btn light', type: 'button', disabled: state.stocksBusy, text: state.stocksBusy ? 'Re-reading…' : '↻ Re-read my stocks',
+      onclick: function () { loadStocks(); render(); } }));
+    return out;
+  }
+
+  function statTile(label, text, cls) {
+    return h('div', { class: 'tile' }, h('div', { class: 'muted', text: label }), h('div', { class: 'num ' + (cls || ''), style: 'text-align:left;font-weight:700;white-space:normal', text: text }));
+  }
+
+  function holdingBlock(x) {
+    var adv = x.advice, t = x.tech;
+    return h('div', { style: 'padding:10px 0;border-top:1px solid var(--line)' },
+      h('div', { class: 'row', style: 'border:0;padding:0' }, h('b', { text: x.code + (x.name ? ' — ' + x.name : '') }), h('span', { class: 'num', text: egp(x.value) })),
+      h('div', { class: 'row', style: 'border:0;padding:2px 0' }, h('span', { class: 'muted', text: fmt(x.shares) + ' shares · avg ' + price(x.avg) + ' · now ' + price(x.price) }),
+        h('span', { class: 'num ' + tone(x.pl), text: signedEgp(x.pl) + (x.plPct !== null ? ' (' + signedPct(x.plPct) + ')' : '') })),
+      bar(x.weight, 'info', pct(x.weight) + ' of my stocks'),
+      h('div', { class: 'muted', text: pct(x.weight) + ' of my stocks · last day ' + signedPct(x.dayPct) + (x.priceDate === 'my price' ? ' · using my own price (no automatic price yet)' : /^live /.test(x.priceDate) ? ' · live price ' + x.priceDate.slice(5) + ' today' : x.priceDate ? ' · price of ' + x.priceDate : '') + (x.stale ? ' ⚠️ old' : '') }),
+      t && t.sg ? h('div', { class: 'row', style: 'border:0;padding:6px 0 0;align-items:center' },
+        h('span', {}, 'Short ', gradeChip(t.sg), '  Long ', gradeChip(t.lg)),
+        h('button', { class: 'chip', type: 'button', text: '🔍 Why?', onclick: function () { openDetail(x.code); } })) : null,
+      adv ? h('div', { class: 'warn', style: 'margin-top:6px' }, h('div', { text: '🧭 ' + adv.text }),
+        adv.stop || adv.target ? h('div', { class: 'muted', text: 'Stop-loss ' + (adv.stop ? price(adv.stop) : '—') + ' · Target ' + (adv.target ? price(adv.target) : '—') }) : null) : null,
+      h('div', { class: 'two' },
+        h('button', { class: 'btn light', type: 'button', text: 'Log a buy', onclick: function () { goTrade({ side: 'Buy', stock: x.code, price: String(x.price) }); } }),
+        h('button', { class: 'btn light', type: 'button', text: 'Log a sell', onclick: function () { goTrade({ side: 'Sell', stock: x.code, price: String(x.price) }); } })));
+  }
+
+  // ---------- Technical analyst (Phase 10) ----------
+  function gradeChip(g) { var k = /^[ABCDF]$/.test(g) ? g : 'X'; return h('span', { class: 'grade g' + k, text: g || '—' }); }
+  function scanWhen(last) {
+    if (!last) return 'No scan yet.';
+    var mode = last.mode === 'live' ? 'Provisional scan during trading' : last.mode === 'close' ? 'Scan after the close' : 'Final analysis';
+    return mode + ' at ' + last.at + (last.day ? ' on ' + last.day : '') + ' · prices of ' + (last.date || '—') + (last.got ? ' · ' + last.got + ' of ' + last.asked + ' stocks refreshed' : '');
+  }
+  function scanNow() {
+    state.scanBusy = true; render();
+    toast('Scanning every stock… this can take 2–4 minutes. Keep the app open.');
+    call('webAppScanNow').then(function (st) {
+      state.scanBusy = false; state.stocks = st; state.stocksAt = Date.now(); state.detail = null; state.plan = null; state.wplan = null;
+      render(); toast(st.updateMessage || 'Scan done ✓');
+    }).catch(function (e) { state.scanBusy = false; render(); toast('Could not scan: ' + errText(e)); });
+  }
+  function openDetail(code) {
+    state.detailCode = code;
+    if (!state.detail || state.detail.code !== code) state.detail = null;
+    go('stocks', 'detail');
+  }
+  function openScanner(filter) { if (filter) state.scanFilter = filter; go('stocks', 'scanner'); }
+  function scanButton() {
+    return h('button', { class: 'btn light', type: 'button', disabled: state.scanBusy || state.priceBusy,
+      text: state.scanBusy ? 'Scanning… (2–4 minutes)' : '🔍 Scan all stocks now', onclick: scanNow });
+  }
+  function ideaLine(r) {
+    return h('div', { class: 'tap', style: 'padding:8px 0;border-top:1px solid var(--line)', onclick: function () { openDetail(r.code); } },
+      h('div', { class: 'row', style: 'border:0;padding:0;align-items:center' },
+        h('b', { text: r.code + (r.name ? ' — ' + r.name : '') }),
+        h('span', {}, gradeChip(r.sg), ' ', gradeChip(r.lg))),
+      r.setup ? h('div', { class: 'muted', text: r.setup + (r.conf ? ' · ' + r.conf + ' confidence' : '') }) : null,
+      r.entry ? h('div', { class: 'muted', text: 'Buy near ' + price(r.entry) + ' · stop ' + price(r.stop) + ' · target ' + price(r.t1) + (r.rr ? ' · reward/risk ' + r.rr.toFixed(1) : '') }) : null);
+  }
+  function analystCard(st) {
+    var S = st.scan, last = S.last || {}, body = [];
+    var pick = function (tag) { return S.rows.filter(function (r) { return r.tag === tag; }); };
+    var shortI = pick('Short idea'), turn = pick('Turnaround'), longI = pick('Long idea');
+    if (last.mood) body.push(h('div', { class: 'warn', text: '🌡️ ' + last.mood.en }));
+    body.push(h('div', { class: 'muted', text: '🕒 ' + scanWhen(last) }));
+    body.push(h('div', { class: 'muted', text: 'Automatic scans on trading days: 12:30 and 15:00 (fresh prices), final analysis after 18:00.' }));
+    body.push(h('div', { style: 'margin-top:8px;font-weight:700', text: '⚡ Short-term ideas (days to 4 weeks)' }));
+    body.push(shortI.length ? shortI.slice(0, 3).map(ideaLine) : h('div', { class: 'muted', text: 'None today — the analyst only suggests setups that pass its checks.' }));
+    if (turn.length) { body.push(h('div', { style: 'margin-top:8px;font-weight:700', text: '🔄 Possible turnarounds (early, half size)' })); body.push(turn.slice(0, 2).map(ideaLine)); }
+    body.push(h('div', { style: 'margin-top:8px;font-weight:700', text: '🌱 Long-term ideas (months)' }));
+    body.push(longI.length ? longI.slice(0, 3).map(ideaLine) : h('div', { class: 'muted', text: 'None today.' }));
+    body.push(h('button', { class: 'btn', type: 'button', text: '📋 Open the scanner (every stock graded)', onclick: function () { openScanner(); } }));
+    body.push(scanButton());
+    return card('🔍 Technical analyst', body);
+  }
+
+  var FILTERS = [
+    { id: 'short', label: '⚡ Short-term', tag: 'Short idea' }, { id: 'long', label: '🌱 Long-term', tag: 'Long idea' },
+    { id: 'turn', label: '🔄 Turnarounds', tag: 'Turnaround' }, { id: 'mine', label: '💼 My stocks', tag: 'Mine' }, { id: 'all', label: 'All', tag: '' }
+  ];
+  function scannerScreen() {
+    var st = state.stocks;
+    if (!st || !st.scan) { if (!st && !state.stocksBusy) loadStocks(); return card('Scanner', h('div', { class: 'muted', text: 'Loading…' })); }
+    var S = st.scan, f = FILTERS.filter(function (x) { return x.id === state.scanFilter; })[0] || FILTERS[0];
+    var rows = f.id === 'all' ? S.rows : S.rows.filter(function (r) { return r.tag === f.tag; });
+    var out = [];
+    out.push(h('button', { class: 'chip', type: 'button', text: '← Back to Stocks', onclick: function () { goBack('stocks'); } }));
+    out.push(card('📋 Scanner — every stock graded A (best) to F (worst)',
+      h('div', { class: 'muted', text: '🕒 ' + scanWhen(S.last) }),
+      S.last && S.last.mood ? h('div', { class: 'muted', text: '🌡️ ' + S.last.mood.en }) : null,
+      h('div', { class: 'muted', text: 'Short grade = days to weeks (momentum). Long grade = months (trend). Tap a stock to see its chart and why.' }),
+      h('div', { class: 'chips' }, FILTERS.map(function (x) {
+        return h('button', { type: 'button', class: 'chip' + (x.id === f.id ? ' on' : ''), text: x.label, onclick: function () { state.scanFilter = x.id; render(); } });
+      })),
+      rows.length ? rows.map(function (r) {
+        return h('div', { class: 'tap', style: 'padding:8px 0;border-top:1px solid var(--line)', onclick: function () { openDetail(r.code); } },
+          h('div', { class: 'row', style: 'border:0;padding:0;align-items:center' },
+            h('b', { text: r.code + (r.index ? ' · ' + r.index : '') }),
+            h('span', {}, gradeChip(r.sg), ' ', gradeChip(r.lg))),
+          h('div', { class: 'row', style: 'border:0;padding:0' }, h('span', { class: 'muted', text: r.name || '' }),
+            h('span', { class: 'num ' + tone(r.dayPct), text: (r.price !== null ? price(r.price) : '—') + (r.dayPct !== null ? ' · ' + signedPct(r.dayPct) : '') })),
+          r.why ? h('div', { class: 'muted', text: r.why }) : null,
+          r.entry ? h('div', { class: 'muted', text: 'Buy near ' + price(r.entry) + ' · stop ' + price(r.stop) + ' · target ' + price(r.t1) }) : null,
+          r.tag === 'Mine' && r.stop ? h('div', { class: 'muted', text: 'Your stop-loss ' + price(r.stop) + (r.t1 ? ' · target ' + price(r.t1) : '') }) : null,
+          r.pur ? h('div', { class: 'muted', text: '🕌 ' + r.pur }) : null);
+      }) : h('div', { class: 'muted', text: 'Nothing in this list right now.' })));
+    out.push(scanButton());
+    out.push(h('p', { class: 'muted', text: '⚠️ Educational technical analysis, not licensed financial advice. Never use money you need for dues.' }));
+    return out;
+  }
+
+  function chartSvg(c, lines) {
+    var W = 340, H = 180, P = 4, all = [];
+    [c.close, c.sma20, c.sma50].forEach(function (s) { s.forEach(function (v) { if (v !== null) all.push(v); }); });
+    lines.forEach(function (l) { if (l.v) all.push(l.v); });
+    if (!all.length) return null;
+    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), n = c.close.length;
+    if (hi === lo) hi = lo + 1;
+    var x = function (i) { return P + i * (W - 2 * P) / Math.max(1, n - 1); };
+    var y = function (v) { return P + (hi - v) * (H - 2 * P) / (hi - lo); };
+    var path = function (s) {
+      var d = '', pen = false;
+      s.forEach(function (v, i) { if (v === null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); pen = true; });
+      return d;
+    };
+    var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('class', 'chart'); svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Price chart of the last ' + n + ' trading days with the 20- and 50-day averages');
+    var el = function (tag, a) { var e = document.createElementNS(NS, tag); Object.keys(a).forEach(function (k) { e.setAttribute(k, a[k]); }); svg.appendChild(e); };
+    lines.forEach(function (l) { if (l.v) el('line', { x1: P, x2: W - P, y1: y(l.v), y2: y(l.v), stroke: l.color, 'stroke-width': 1, 'stroke-dasharray': '4 3' }); });
+    el('path', { d: path(c.sma50), fill: 'none', stroke: '#d26900', 'stroke-width': 1.5 });
+    el('path', { d: path(c.sma20), fill: 'none', stroke: '#9aa4b2', 'stroke-width': 1.5 });
+    el('path', { d: path(c.close), fill: 'none', stroke: '#1a73e8', 'stroke-width': 2 });
+    return svg;
+  }
+  function legend(items) {
+    return h('div', { class: 'legend' }, items.map(function (it) { return h('span', {}, h('i', { style: 'background:' + it[1] }), it[0]); }));
+  }
+  function checklist(title, g) {
+    return h('div', { style: 'margin-top:8px' },
+      h('div', { style: 'font-weight:700' }, title + ' ', gradeChip(g.grade), ' ', h('span', { class: 'muted', text: g.score + '/100' })),
+      g.items.map(function (it) { return h('div', { class: 'ck', text: (it.ok === true ? '✅ ' : it.ok === false ? '❌ ' : '➖ ') + it.en }); }));
+  }
+
+  function detailScreen() {
+    var code = state.detailCode, d = state.detail;
+    var back = h('button', { class: 'chip', type: 'button', text: '← Back', onclick: function () { goBack('stocks'); } });
+    if (!d || d.code !== code) {
+      if (d && d.error && d.code === code) return [back, card('Could not open ' + code, h('p', { text: d.error }))];
+      if (!state.detailBusy) {
+        state.detailBusy = true;
+        call('webAppStockDetail', code).then(function (res) { state.detailBusy = false; state.detail = res; if (state.view === 'detail') render(); })
+          .catch(function (e) { state.detailBusy = false; state.detail = { code: code, error: errText(e) }; if (state.view === 'detail') render(); });
+      }
+      return [back, card(code, h('div', { class: 'muted', text: 'Loading the chart and the analysis…' }))];
+    }
+    if (d.error) return [back, card('Could not open ' + code, h('p', { text: d.error }))];
+    if (d.few) return [back, card(d.code + (d.name ? ' — ' + d.name : ''),
+      d.close !== null && d.close !== undefined ? row('Last price (' + d.date + ')', price(d.close)) : null), verdictCard(d),
+      h('p', { class: 'muted', text: '⚠️ Educational technical analysis, not licensed financial advice.' })];
+    var p = d.plan, out = [back];
+    var lines = p ? [{ v: p.stop, color: '#c5221f' }, { v: p.t1, color: '#188038' }] : [];
+    out.push(card(d.code + (d.name ? ' — ' + d.name : ''),
+      h('div', { class: 'row', style: 'border:0;padding:0' }, h('span', { class: 'big num', style: 'font-size:24px;font-weight:700', text: price(d.close) }),
+        h('span', { class: 'num ' + tone(d.dayPct), text: d.dayPct !== null && d.dayPct !== undefined ? signedPct(d.dayPct) + ' last day' : '' })),
+      h('div', { class: 'muted', text: 'Prices of ' + d.date + (d.kind ? ' · ' + d.kind : '') + (d.rank !== null && d.rank !== undefined ? ' · stronger than ' + d.rank + '% of stocks' : '') }),
+      d.chart && d.chart.close.length ? chartSvg(d.chart, lines) : null,
+      legend([['Price', '#1a73e8'], ['20-day average', '#9aa4b2'], ['50-day average', '#d26900']].concat(p && p.stop ? [['Stop-loss', '#c5221f']] : [], p && p.t1 ? [['Target 1', '#188038']] : [])),
+      d.mood ? h('div', { class: 'muted', style: 'margin-top:6px', text: '🌡️ ' + d.mood }) : null));
+    out.push(verdictCard(d));
+    if (d.outlook) out.push(outlookCard(d));
+
+    if (d.action) out.push(card('💼 Advice for your shares',
+      h('div', { class: 'warn', text: d.action.name + ': ' + d.action.text }),
+      p && p.stop ? row('Stop-loss' + (p.trailing ? ' (trailing — moves up, never down)' : ''), price(p.stop), 'neg') : null,
+      p && p.t1 ? row('Target', price(p.t1), 'pos') : null,
+      p && p.opportunity ? h('div', { class: 'muted', style: 'margin-top:6px', text: p.opportunity }) : null));
+    else if (p) out.push(card(p.kind === 'long' ? '🌱 Long-term plan' : p.kind === 'turn' ? '🔄 Turnaround plan (half size)' : '⚡ Short-term plan',
+      row('Buy near', price(p.entry)), row('Stop-loss (sell if it closes below)', price(p.stop), 'neg'),
+      row('Target 1', price(p.t1) + (p.rr1 ? ' · ' + p.rr1 + '× the risk' : ''), 'pos'), row('Target 2', price(p.t2) + (p.rr2 ? ' · ' + p.rr2 + '× the risk' : ''), 'pos'),
+      p.conf ? row('Confidence', p.conf) : null,
+      p.confWhy && p.confWhy.length ? h('div', { class: 'muted', text: p.confWhy.join(' · ') }) : null,
+      p.giveUp ? h('div', { class: 'muted', text: 'If neither the stop nor Target 1 is reached by ' + p.giveUp + ', re-check or exit.' }) : null,
+      p.size ? h('div', { class: 'muted', style: 'margin-top:6px', text: 'Size by your risk rule: ' + fmt(p.size.shares) + ' shares ≈ ' + egp(p.size.cost) +
+        '; loss if stopped ≈ ' + egp(p.size.loss) + '. With your free money now: ' + fmt(p.byCash) + ' shares.' }) : null,
+      p.compare ? h('div', { class: 'muted', style: 'margin-top:6px', text: p.compare }) : null,
+      h('button', { class: 'btn light', type: 'button', text: 'I bought it — log this buy', onclick: function () { goTrade({ side: 'Buy', stock: d.code, price: String(p.entry || d.close) }); } })));
+
+    if (d.setup || d.turn || d.bt) out.push(card('📐 What the chart shows',
+      d.setup ? h('div', {}, h('b', { text: d.setup.name + ': ' }), d.setup.what) : null,
+      d.setup && d.setup.how ? h('div', { class: 'muted', text: 'How it works: ' + d.setup.how }) : null,
+      d.turn ? h('div', { style: 'margin-top:6px' }, h('b', { text: 'Turnaround signs: ' }), d.turn.join(' · ')) : null,
+      d.bt ? h('div', { class: 'muted', style: 'margin-top:6px', text: d.bt }) : null));
+
+    out.push(card('✅ The checklists', h('div', { class: 'muted', text: '✅ passes · ❌ fails · ➖ not enough data. The grade is the share of points passed.' }),
+      checklist('⚡ Short term (days to 4 weeks)', d.short), checklist('🌱 Long term (months)', d.long)));
+
+    var lv = d.levels || { res: [], sup: [] };
+    // Long level lists: label on top, then one level per line, so nothing runs off the side of the phone screen.
+    var lvlBlock = function (label, list) {
+      return h('div', { class: 'row', style: 'display:block' }, h('div', { text: label }),
+        list.length ? list.map(function (x) {
+          return h('div', { style: 'display:flex;justify-content:space-between;gap:10px;padding-left:8px' },
+            h('span', { class: 'muted', style: 'min-width:0;overflow-wrap:anywhere', text: x.what }), h('b', { class: 'num', text: price(x.price) }));
+        }) : h('div', { class: 'muted', text: '—' }));
+    };
+    out.push(card('📏 Price levels and returns',
+      d.ceilings ? lvlBlock('Ceilings above (nearest first)', d.ceilings) :
+        row('Resistance (ceilings above)', lv.res.length ? lv.res.map(price).join(' · ') : '—'),
+      d.floors ? lvlBlock('Floors below (nearest first)', d.floors) :
+        row('Support (floors below)', lv.sup.length ? lv.sup.map(price).join(' · ') : '—'),
+      d.ret ? row('1 month / 3 months', signedPct(d.ret.m1) + ' / ' + signedPct(d.ret.m3)) : null,
+      d.ret ? row('6 months / 1 year', signedPct(d.ret.m6) + ' / ' + signedPct(d.ret.y1)) : null,
+      d.value ? row('Money traded per day', egp(d.value)) : null));
+
+    out.push(card('🧮 Indicators (with what they mean)', (d.indicators || []).map(function (it) {
+      return h('div', { style: 'padding:6px 0;border-top:1px solid var(--line)' },
+        h('div', { class: 'row', style: 'border:0;padding:0' }, h('span', { text: it[0] }), h('b', { class: 'num', text: it[1] === null ? '—' : String(it[1]) })),
+        h('div', { class: 'muted', text: it[2] }));
+    })));
+    if (d.purification) out.push(h('div', { class: 'card muted', text: '🕌 ' + d.purification }));
+    out.push(h('p', { class: 'muted', text: '⚠️ Educational technical analysis, not licensed financial advice. Prices can always fall below the stop-loss (gaps). Never use money you need for dues.' }));
+    return out;
+  }
+
+  // ---------- 🔎 Analyse any stock ----------
+  function findStock(q) {
+    q = String(q === undefined ? state.findQ : q).trim();
+    if (!q) { toast('Type a stock code (for example SCEM) or part of its name.'); return; }
+    state.findBusy = true; state.findRes = null; render();
+    call('webAppAnalyseStock', q).then(function (res) {
+      state.findBusy = false;
+      if (res.choices) { state.findRes = res; render(); return; }
+      state.detail = res; state.detailCode = res.code; go('stocks', 'detail');
+    }).catch(function (e) { state.findBusy = false; render(); toast(errText(e)); });
+  }
+  function findCard(st) {
+    var input = h('input', { type: 'text', list: 'stocknames', autocomplete: 'off', placeholder: 'Code or name, e.g. SCEM or Sinai',
+      value: state.findQ, 'aria-label': 'Stock code or name',
+      oninput: function (e) { state.findQ = e.target.value; },
+      onkeydown: function (e) { if (e.key === 'Enter') { e.preventDefault(); findStock(); } } });
+    var names = h('datalist', { id: 'stocknames' }, (st.names || []).map(function (n) {
+      return h('option', { value: n.code, label: n.name || n.code });
+    }));
+    var r = state.findRes;
+    return card('🔎 Analyse a stock',
+      h('div', { class: 'muted', text: 'Type any EGX stock — yours or not — and get its chart, grades and a clear "What should I do?".' }),
+      h('div', { style: 'margin-top:8px' }, input, names),
+      h('button', { class: 'btn', type: 'button', disabled: state.findBusy, text: state.findBusy ? 'Analysing… (up to 30 seconds)' : 'Analyse', onclick: function () { findStock(); } }),
+      r && r.choices ? h('div', { style: 'margin-top:8px' }, h('div', { class: 'muted', text: 'Several stocks match "' + r.query + '". Tap one:' }),
+        h('div', { class: 'chips' }, r.choices.map(function (c) {
+          return h('button', { class: 'chip', type: 'button', text: c.code + (c.name ? ' — ' + c.name : ''), onclick: function () { state.findQ = c.code; findStock(c.code); } });
+        }))) : null);
+  }
+  function verdictCard(d) {
+    var v = d.verdict;
+    if (!v) return null;
+    var c = card('🧭 What should I do?',
+      h('div', { style: 'font-weight:700;font-size:16px', text: v.title }),
+      h('p', { style: 'margin:6px 0', text: v.text }),
+      h('div', { class: 'muted', text: d.from === 'now'
+        ? 'Analysed just now with ' + (d.sources || 'saved prices') + ' · prices of ' + d.date
+        : 'From the latest scan · prices of ' + d.date }),
+      d.live ? h('div', { class: 'warn', text: '🕒 Provisional: today is still trading, so the last candle uses a live price (about 15 minutes delayed). Re-check after the close.' }) : null,
+      (d.notes || []).map(function (n) { return h('div', { class: n.charAt(0) === '⏳' ? 'warn' : 'muted', style: 'margin-top:6px', text: n }); }));
+    c.className += v.mood === 'good' ? ' vgood' : v.mood === 'bad' ? ' vbad' : '';
+    return c;
+  }
+  function outlookCard(d) {
+    var o = d.outlook, pv = o.pivots;
+    var rng = function (r) { return price(r.lo) + ' – ' + price(r.hi); };
+    return card('🔭 Next sessions (1 day – 2 weeks)',
+      h('div', { style: 'font-weight:700', text: o.lean }),
+      h('div', { class: 'muted', text: 'Why: ' + o.signs }),
+      h('div', { style: 'margin-top:6px' }, h('b', { text: 'Usual range (where the price normally stays — not a prediction):' })),
+      row('Next session', rng(o.next)), row('Next week (5 sessions)', rng(o.week)), row('Next 2 weeks (10 sessions)', rng(o.twoWeeks)),
+      h('div', { style: 'margin-top:6px' }, h('b', { text: 'Levels for the next session (pivot points):' })),
+      row('Ceilings R1 / R2', price(pv.r1) + ' / ' + price(pv.r2)), row('Pivot', price(pv.p)), row('Floors S1 / S2', price(pv.s1) + ' / ' + price(pv.s2)),
+      h('div', { style: 'margin-top:6px' }, h('b', { text: 'What to watch:' })),
+      h('div', { text: '⬆️ ' + o.ifUp }), h('div', { text: '⬇️ ' + o.ifDown }),
+      h('div', { class: 'muted', style: 'margin-top:6px', text: '📊 ' + o.history }),
+      h('div', { class: 'muted', style: 'margin-top:6px', text: 'Ranges use the usual daily move (ATR): about 2 in 3 sessions stay inside. A close beyond a level matters more than a touch during the day.' }));
+  }
+
+  // ---------- ✔️ Check my prices ----------
+  function loadCheck() {
+    state.checkBusy = true;
+    call('webAppPriceCheck', state.checkExtra).then(function (r) { state.checkBusy = false; state.check = r; state.fixes = {}; if (state.view === 'check') render(); })
+      .catch(function (e) { state.checkBusy = false; state.check = { error: errText(e) }; if (state.view === 'check') render(); });
+  }
+  function fixPrice(code, date, value) {
+    if (!value || !date) { toast('Type the official closing price and its date.'); return; }
+    state.busy = true; render();
+    call('webAppFixPrice', { code: code, date: date, price: String(value) }).then(function (st) {
+      state.busy = false; state.stocks = st; state.stocksAt = Date.now(); state.detail = null; state.plan = null; state.wplan = null;
+      delete state.fixes[code]; state.check = null; render(); toast(st.updateMessage || 'Saved ✓'); load(true);
+    }).catch(function (e) { state.busy = false; render(); toast('Could not save: ' + errText(e)); });
+  }
+  function askEodhd(code, date) {
+    state.eodhd[code] = { busy: true }; render();
+    call('webAppPriceCheckEodhd', { code: code, date: date }).then(function (r) {
+      state.eodhd[code] = r;
+      var f = state.fixes[code];
+      if (f && f.date === date && r.close) f.price = String(r.close);
+      if (state.check) state.check.callsLeft = Math.max(0, (state.check.callsLeft || 1) - 1);
+      render();
+    })
+      .catch(function (e) { state.eodhd[code] = { error: errText(e) }; render(); });
+  }
+  function checkRow(c, r) {
+    var s = r.saved, body = [];
+    if (!s) {
+      body.push(h('div', { class: 'muted', text: 'No saved closing price for ' + r.code + ' yet. Tap "Update prices now" on the Stocks screen first.' }));
+    } else {
+      body.push(row('Saved close of ' + s.date, price(s.close)));
+      body.push(h('div', { class: 'muted', text: 'Source: ' + (s.source || 'not recorded (saved before this check existed)') }));
+      body.push(h('div', { class: r.upToDate ? 'muted' : 'warn', text: r.upToDate ? '✓ This is the latest trading day (' + c.latest + ').'
+        : '⚠️ Not updated yet for ' + c.latest + '.' + (r.newer ? ' Yahoo already shows ' + price(r.newer.close) + ' for ' + r.newer.date + '.' : '') }));
+      var other = r.other ? 'Yahoo shows ' + price(r.other.close) + ' for the same day (' + signedPct(r.diff) + ')' : '';
+      var msg = r.confirmed
+        ? '✅ Confirmed by you against the official close.' + (other ? ' (Second opinion: ' + other + '.)' : '')
+        : r.status === 'match'
+          ? '🟡 Second opinion only: ' + other + ' — the two sources agree, but Yahoo is not the official source. Compare with the official close (link below), then tap "It matches the official close".' +
+            (r.sameSource ? ' Note: the saved price also came from Yahoo, so this is not an independent check.' : '')
+          : r.status === 'differs' ? '⚠️ ' + other + ' — the sources disagree. Check the official close (link below) and correct it if needed.'
+          : 'ℹ️ Yahoo has no price for ' + s.date + ', so there is no second opinion. Compare with the official close (link below).';
+      body.push(h('div', { class: r.status === 'differs' && !r.confirmed ? 'warn' : '', style: 'margin-top:6px', text: msg }));
+    }
+    if (r.live) body.push(h('div', { class: 'muted', text: '🕒 Live price today: ' + price(r.live.price) + ' (about 15 minutes delayed — not the official close yet).' }));
+    var e = state.eodhd[r.code];
+    if (e) body.push(h('div', { class: 'muted', text: e.busy ? 'Asking EODHD…' : e.error ? '⚠️ ' + e.error :
+      e.close ? 'EODHD shows ' + price(e.close) + ' for ' + e.date + '.' : 'EODHD has no price for ' + e.date + '.' }));
+    body.push(h('div', { style: 'margin-top:6px' }, h('a', { href: r.link, target: '_blank', rel: 'noopener', text: 'Open ' + r.code + ' on Mubasher to see the close ↗' })));
+    if (s && !r.confirmed) {
+      body.push(h('button', { class: 'btn', type: 'button', disabled: state.busy,
+        text: state.busy ? 'Saving…' : '✔️ It matches the official close (' + price(s.close) + ' on ' + s.date + ')',
+        onclick: function () { fixPrice(r.code, s.date, String(s.close)); } }));
+    }
+    if (s && !r.confirmed && (r.status !== 'match' || r.sameSource) && !e && c.callsLeft > c.reserve) {
+      body.push(h('button', { class: 'btn light', type: 'button', text: 'Check with EODHD (uses 1 of today\'s ' + c.callsLeft + ' calls)',
+        onclick: function () { askEodhd(r.code, s.date); } }));
+    }
+    var date = s && !r.upToDate ? c.latest : s ? s.date : c.latest;
+    var guess = s && date === s.date ? (e && e.close) || (r.other && r.other.close) : r.newer && date === r.newer.date ? r.newer.close : '';
+    var f = state.fixes[r.code] || (state.fixes[r.code] = { date: date, price: guess ? String(guess) : '' });
+    body.push(h('details', {}, h('summary', { text: 'Correct this price' }),
+      h('div', { class: 'muted', text: 'Type the official "Close" from the EGX website or Mubasher for the same date. Only the latest trading day can be added if it is missing.' }),
+      h('div', { class: 'two' },
+        h('div', {}, h('label', { class: 'f', text: 'Date' }), h('input', { type: 'date', value: f.date, oninput: function (ev) { f.date = ev.target.value; } })),
+        h('div', {}, h('label', { class: 'f', text: 'Official close' }), h('input', { type: 'text', inputmode: 'decimal', value: f.price, placeholder: '81.60',
+          oninput: function (ev) { f.price = ev.target.value; } }))),
+      h('button', { class: 'btn', type: 'button', disabled: state.busy, text: state.busy ? 'Saving…' : 'Save the official price', onclick: function () { fixPrice(r.code, f.date, f.price); } })));
+    var out = card(r.code, body);
+    out.className += r.confirmed && r.upToDate ? ' vgood' : (r.status === 'differs' && !r.confirmed) || !r.upToDate ? ' vbad' : '';
+    return out;
+  }
+  function checkScreen() {
+    var back = h('button', { class: 'chip', type: 'button', text: '← Back to Stocks', onclick: function () { goBack('stocks'); } });
+    var c = state.check;
+    if (!c) {
+      if (!state.checkBusy) loadCheck();
+      return [back, card('✔️ Check my prices', h('div', { class: 'muted', text: 'Getting your saved closing prices and a second opinion from Yahoo…' }))];
+    }
+    if (c.error) return [back, card('Could not check the prices', h('p', { text: c.error }),
+      h('button', { class: 'btn', type: 'button', text: 'Try again', onclick: function () { state.check = null; render(); } }))];
+    var out = [back];
+    var withSaved = c.rows.filter(function (r) { return r.saved; });
+    var nConf = withSaved.filter(function (r) { return r.confirmed; }).length;
+    var nAgree = withSaved.filter(function (r) { return !r.confirmed && r.status === 'match'; }).length;
+    var nDiff = withSaved.filter(function (r) { return !r.confirmed && r.status === 'differs'; }).length;
+    out.push(card('✔️ Check my prices',
+      h('div', { class: 'warn', text: '🕒 ' + c.note }),
+      h('div', { class: 'muted', text: 'Latest trading day: ' + c.latest + '. The market is closed Friday, Saturday and public holidays.' }),
+      withSaved.length ? h('div', { style: 'margin-top:6px', text: '✅ Confirmed official by you: ' + nConf + ' of ' + withSaved.length +
+        ' · 🟡 Yahoo agrees (not official): ' + nAgree + ' · ⚠️ Sources disagree: ' + nDiff }) : null,
+      h('div', { class: 'muted', text: 'The app cannot read the official EGX close by itself (EGX has no free data feed). Yahoo and EODHD are second opinions; only your check makes a price "confirmed official".' }),
+      h('details', {}, h('summary', { text: 'How to check it yourself' }),
+        h('ol', { style: 'margin:4px 0;padding-left:20px' },
+          h('li', { text: 'Tap "Open … on Mubasher" under a stock (or search the code on the EGX website, egx.com.eg).' }),
+          h('li', { text: 'Find the "Close" (or "Last close") for the SAME date as the "Saved close" here.' }),
+          h('li', { text: 'If they are equal, tap "It matches the official close". The stock then shows ✅ Confirmed.' }),
+          h('li', { text: 'If not, open "Correct this price", type the official number and save. Your values update at once.' })))));
+    if (!c.rows.length) out.push(card(null, h('div', { class: 'muted', text: 'You have no stocks yet. Type a code below to check one.' })));
+    c.rows.forEach(function (r) { out.push(checkRow(c, r)); });
+    out.push(card('Check another stock',
+      h('input', { type: 'text', placeholder: 'Code, e.g. COMI', value: state.checkExtra, autocomplete: 'off',
+        oninput: function (ev) { state.checkExtra = ev.target.value.toUpperCase(); } }),
+      h('button', { class: 'btn light', type: 'button', disabled: state.checkBusy, text: state.checkBusy ? 'Checking…' : 'Check', onclick: function () { state.check = null; render(); } })));
+    return out;
+  }
+
+  function withdrawCard(st) {
+    var w = state.wplan, body = [];
+    body.push(h('p', { class: 'muted', text: 'Type how much you need. The app uses Thndr cash first, then suggests selling the stock with the lowest technical grade, keeping the ones the analyst rates best.' }));
+    body.push(h('div', { class: 'two' },
+      h('input', { inputmode: 'decimal', placeholder: 'e.g. 1000', value: state.need, 'aria-label': 'Amount I need (EGP)', oninput: function (e) { state.need = e.target.value; } }),
+      h('button', { class: 'btn', type: 'button', style: 'margin-top:0', disabled: state.busy, text: state.busy ? 'Working…' : 'Plan it', onclick: planWithdraw })));
+    if (w) {
+      var steps = [], n = 0;
+      if (w.fromCash > 0) steps.push(h('div', { class: 'row' }, h('span', { text: (++n) + '. Take from Thndr cash (no selling)' }), h('span', { class: 'num', text: egp(w.fromCash) })));
+      w.sells.forEach(function (x) {
+        steps.push(h('div', { style: 'padding:6px 0;border-top:1px solid var(--line)' },
+          h('div', { class: 'row', style: 'border:0;padding:0' }, h('b', { text: (++n) + '. Sell ' + fmt(x.shares) + ' ' + x.code }), h('span', { class: 'num', text: '≈ ' + egp(x.value) })),
+          h('div', { class: 'muted', text: 'At about ' + price(x.price) + ' — ' + x.why + '.' }),
+          h('button', { class: 'btn light', type: 'button', text: 'I sold it — log this sale', onclick: function () {
+            goTrade({ side: 'Sell', stock: x.code, shares: String(x.shares), price: String(x.price) });
+          } })));
+      });
+      if (w.short > 0) steps.push(h('div', { class: 'warn', text: '⚠️ Even selling everything leaves you ' + egp(w.short) + ' short.' }));
+      w.notes.forEach(function (t) { steps.push(h('div', { class: 'muted', style: 'margin-top:6px', text: t })); });
+      steps.push(h('div', { class: 'warn', style: 'margin-top:8px', text: 'Last step: when the money reaches your bank or wallet, log a Transfer from Thndr. ' +
+        'That lowers Thndr cash and raises Bank / Cash. It is not spending or income.' }));
+      steps.push(h('button', { class: 'btn', type: 'button', text: '🔁 Log the transfer Thndr → Bank / Cash', onclick: function () { goTransfer(w.need); } }));
+      body.push(h('div', { style: 'margin-top:10px' }, steps));
+    }
+    return card('💸 Need cash from Thndr?', body);
+  }
+
+  function planWithdraw() {
+    var amount = String(state.need).replace(/,/g, '').trim();
+    if (!/^\d+(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0) { toast('Type the amount you need, e.g. 1000'); return; }
+    state.busy = true; render();
+    call('webAppWithdrawPlan', amount).then(function (plan) { state.busy = false; state.wplan = plan; render(); })
+      .catch(function (e) { state.busy = false; render(); toast(errText(e)); });
+  }
+
+  // ---------- All entries: change or delete ----------
+  function openEntries(month, row) {
+    if (month && month !== state.entriesMonth) state.entries = null;
+    state.entriesMonth = month || state.entriesMonth || '';
+    state.pendingEdit = row || 0;
+    go('home', 'entries');
+  }
+  function loadEntries() {
+    state.entriesBusy = true;
+    return call('webAppEntries', state.entriesMonth || '').then(function (list) {
+      state.entriesBusy = false; state.entries = list; state.entriesMonth = list.month;
+      if (state.pendingEdit) {
+        var e = list.entries.filter(function (x) { return x.row === state.pendingEdit; })[0];
+        state.pendingEdit = 0;
+        if (e) { openEdit(e); return; }
+      }
+      if (state.view === 'entries') render();
+    }).catch(function (e) { state.entriesBusy = false; state.entries = { error: errText(e) }; if (state.view === 'entries') render(); });
+  }
+  function typeIcon(t) { return { Expense: '💸', Income: '💵', Transfer: '🔁', 'Loan received': '🤝', 'Stock trade': '📈' }[t] || '•'; }
+
+  function entriesScreen() {
+    var E = state.entries, out = [];
+    if (!E || (state.entriesMonth && E.month && E.month !== state.entriesMonth)) {
+      if (!state.entriesBusy) loadEntries();
+      return card('All entries', h('div', { class: 'muted', text: 'Loading your entries…' }));
+    }
+    if (E.error) return card('Could not load your entries', h('p', { text: E.error }),
+      h('button', { class: 'btn', type: 'button', text: 'Try again', onclick: function () { state.entries = null; render(); } }));
+    var spent = 0, earned = 0;
+    E.entries.forEach(function (e) { if (e.type === 'Expense') spent += Math.round(e.amount * 100); else if (e.type === 'Income') earned += Math.round(e.amount * 100); });
+    out.push(card('All entries',
+      h('label', { class: 'f', text: 'Month' }),
+      select(E.months.map(function (m) { return m.key; }), E.month, function (v) { state.entriesMonth = v; state.entries = null; },
+        null, function (k) { var m = E.months.filter(function (x) { return x.key === k; })[0]; return m ? m.text : k; }),
+      h('div', { class: 'muted', style: 'margin-top:6px', text: E.entries.length + ' entries · spent ' + egp(spent / 100) + ' · income ' + egp(earned / 100) +
+        '. Newest date first. Tap an entry to change or delete it.' }),
+      E.entries.length ? E.entries.map(function (e) {
+        return h('div', { class: 'row tap', role: 'button', tabindex: '0', onclick: function () { openEdit(e); } },
+          h('span', {}, h('b', { text: typeIcon(e.type) + ' ' + e.dateText }), ' ', h('span', { class: 'muted', text: e.type + (e.detail ? ' · ' + e.detail : '') + (e.note ? ' · “' + e.note + '”' : '') })),
+          h('span', { class: 'num ' + (e.type === 'Expense' ? 'neg' : e.type === 'Income' ? 'pos' : ''), text: fmt2(e.amount) + ' ✏️' }));
+      }) : h('div', { class: 'muted', text: 'Nothing logged in this month.' })));
+    out.push(h('button', { class: 'btn light', type: 'button', text: '← Back to Home', onclick: function () { goBack('home', ''); } }));
+    return out;
+  }
+
+  function openEdit(e) {
+    var L = state.data.lists, known = !e.stock || L.stocks.some(function (x) { return x.code === e.stock; });
+    var round2 = function (n) { return n ? String(Math.round(n * 100) / 100) : ''; };
+    state.edit = { entry: e, form: {
+      type: e.type, amount: String(e.amount), date: e.date, note: e.note || '', category: e.category || '', paidWith: e.paidWith || '',
+      mustHave: !!e.mustHave, source: e.source || '', into: e.into || '', from: e.from || '', to: e.to || '', lender: e.lender || '',
+      side: e.side || 'Buy', stock: known ? (e.stock || '') : OTHER_CODE, otherCode: known ? '' : e.stock, shares: e.shares ? String(e.shares) : '',
+      price: e.price ? String(e.price) : '', fees: round2(e.fees)
+    } };
+    go('home', 'edit');
+  }
+
+  function editScreen() {
+    var ed = state.edit, d = state.data;
+    if (!ed) return entriesScreen();
+    var e = ed.entry, body = entryFields(ed.form, d.lists, d);
+    body.push(h('button', { class: 'btn', type: 'button', disabled: state.busy, text: state.busy ? 'Saving…' : 'Save changes', onclick: saveEdit }));
+    body.push(h('div', { class: 'two' },
+      h('button', { class: 'btn light', type: 'button', disabled: state.busy, text: 'Cancel', onclick: function () { goBack('home', 'entries'); } }),
+      h('button', { class: 'btn danger', type: 'button', disabled: state.busy, text: '🗑 Delete', onclick: deleteEdit })));
+    return [card('Change this entry',
+      h('p', { class: 'muted', style: 'margin-top:0', text: 'Was: ' + e.type + ' · ' + fmt2(e.amount) + ' EGP · ' + e.dateText + (e.detail ? ' · ' + e.detail : '') }),
+      body),
+      h('p', { class: 'muted', text: 'Changes and deletions change your balances, limits and stocks at once. A copy of the old entry is kept on the hidden ' +
+        '"Deleted & changed entries" tab in the sheet, so nothing is lost.' })];
+  }
+
+  function afterEntryChange(res, message) {
+    state.busy = false; state.data = res.data; state.loadedAt = Date.now(); state.entries = res.list; state.entriesMonth = res.list.month;
+    state.edit = null; state.plan = null; state.stocksDirty = true;
+    toast(message); goBack('home', 'entries');
+  }
+  function saveEdit() {
+    var ed = state.edit, entry = buildEntry(ed.form);
+    if (!entry) return;
+    state.busy = true; render();
+    call('webAppEditEntry', { row: ed.entry.row, stamp: ed.entry.stamp, month: state.entriesMonth, entry: entry })
+      .then(function (res) { afterEntryChange(res, 'Changed ✓ — your numbers are updated'); })
+      .catch(function (e) { state.busy = false; render(); toast(errText(e)); });
+  }
+  function deleteEdit() {
+    var ed = state.edit;
+    if (!confirm('Delete this entry (' + ed.entry.type + ', ' + fmt2(ed.entry.amount) + ' EGP, ' + ed.entry.dateText + ')? A copy is kept on the hidden log tab.')) return;
+    state.busy = true; render();
+    call('webAppDeleteEntry', { row: ed.entry.row, stamp: ed.entry.stamp, month: state.entriesMonth })
+      .then(function (res) { afterEntryChange(res, 'Deleted ✓ — your numbers are updated'); })
+      .catch(function (e) { state.busy = false; render(); toast(errText(e)); });
+  }
+
+  document.getElementById('refresh').addEventListener('click', function () {
+    toast('Getting the newest numbers…'); state.stocksDirty = true; state.plan = null; state.askRes = null;
+    if (state.view !== 'edit') state.entries = null;
+    load(true);
+  });
+  load();
+})();
+</script>
+</body>
+</html>
